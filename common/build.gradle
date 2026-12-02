@@ -1,11 +1,14 @@
-apply plugin: 'java-library'
-apply plugin: 'java-test-fixtures'
+plugins {
+    id 'aoc.groovy-conventions'
+    id 'java-library'
+    id 'java-test-fixtures'
+}
 
 dependencies {
     // Shared code exposes commons-lang3 types (e.g. Pair) to the year modules
-    api 'org.apache.commons:commons-lang3:3.22.0'
+    api libs.commons.lang3
 
     // BaseSpec* live in test fixtures and extend Spock's Specification
-    testFixturesApi 'org.spockframework:spock-core:2.5-groovy-4.0'
-    testFixturesImplementation 'org.apache.groovy:groovy:4.0.33'
+    testFixturesApi libs.spock.core
+    testFixturesImplementation libs.groovy
 }

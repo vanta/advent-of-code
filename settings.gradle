@@ -1,3 +1,16 @@
+pluginManagement {
+    // Convention plugins (aoc.groovy-conventions, aoc.year) live in build-logic
+    includeBuild 'build-logic'
+}
+
+dependencyResolutionManagement {
+    // Repositories are declared only here; modules may not add their own
+    repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
+    repositories {
+        mavenCentral()
+    }
+}
+
 rootProject.name = 'advent-of-code'
 
 include 'common'
