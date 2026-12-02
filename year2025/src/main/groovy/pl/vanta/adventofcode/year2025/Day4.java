@@ -1,5 +1,7 @@
 package pl.vanta.adventofcode.year2025;
 
+import pl.vanta.adventofcode.ParserSolver;
+
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -9,7 +11,7 @@ import static java.util.stream.Collectors.toSet;
 import static java.util.stream.IntStream.range;
 import static pl.vanta.adventofcode.Gatherers.cartesian;
 
-public class Day4 extends BaseDay<char[][], Integer> {
+public class Day4 implements ParserSolver<char[][], Integer> {
     @Override
     public int getDayNumber() {
         return 4;

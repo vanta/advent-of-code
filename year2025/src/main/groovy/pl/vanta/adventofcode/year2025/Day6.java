@@ -1,11 +1,13 @@
 package pl.vanta.adventofcode.year2025;
 
+import pl.vanta.adventofcode.ParserSolver;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 
 import static pl.vanta.adventofcode.Utils.transposeCounterClockwise;
 
-public class Day6 extends BaseDay<char[][], Long> {
+public class Day6 implements ParserSolver<char[][], Long> {
     @Override
     public int getDayNumber() {
         return 6;

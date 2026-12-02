@@ -1,5 +1,7 @@
 package pl.vanta.adventofcode.year2025;
 
+import pl.vanta.adventofcode.ParserSolver;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -13,7 +15,7 @@ import static java.lang.Math.min;
 import static java.util.Comparator.comparingLong;
 import static java.util.stream.Collectors.toSet;
 
-public class Day5 extends BaseDay<Day5.Input, Long> {
+public class Day5 implements ParserSolver<Day5.Input, Long> {
     @Override
     public int getDayNumber() {
         return 5;

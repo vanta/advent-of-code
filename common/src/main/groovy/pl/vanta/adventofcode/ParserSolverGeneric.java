@@ -5,13 +5,13 @@ public interface ParserSolverGeneric<T, U, V> {
      * Year of the puzzle, derived from the solver's package (e.g. {@code ...year2023} -> 2023).
      * Each year lives in its own Gradle module, so tests must load inputs from the matching year.
      */
-    default int getYearNumber() {
+    default String getYearNumber() {
         var matcher = java.util.regex.Pattern.compile("year(\\d{4})").matcher(getClass().getPackageName());
         if (!matcher.find()) {
             throw new IllegalStateException("Cannot derive year from package of " + getClass().getName()
                     + "; override getYearNumber()");
         }
-        return Integer.parseInt(matcher.group(1));
+        return matcher.group(1);
     }
 
     int getDayNumber();

@@ -1,5 +1,7 @@
 package pl.vanta.adventofcode.year2025;
 
+import pl.vanta.adventofcode.ParserSolver;
+
 import java.util.List;
 import java.util.Set;
 
@@ -7,7 +9,7 @@ import static com.google.common.collect.Sets.union;
 import static java.util.Arrays.stream;
 import static pl.vanta.adventofcode.Utils.indexesOf;
 
-public class Day7 extends BaseDay<List<String>, Long> {
+public class Day7 implements ParserSolver<List<String>, Long> {
     @Override
     public int getDayNumber() {
         return 7;

@@ -1,5 +1,7 @@
 package pl.vanta.adventofcode.year2025;
 
+import pl.vanta.adventofcode.ParserSolver;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -10,7 +12,7 @@ import static java.lang.String.join;
 import static java.util.Arrays.stream;
 import static java.util.stream.Collectors.toMap;
 
-public class Day11 extends BaseDay<List<Day11.Input>, Long> {
+public class Day11 implements ParserSolver<List<Day11.Input>, Long> {
 
     private static final String STOP1 = "you";
     private static final String STOP2 = "out";

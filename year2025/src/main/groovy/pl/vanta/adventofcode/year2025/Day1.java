@@ -1,12 +1,14 @@
 package pl.vanta.adventofcode.year2025;
 
+import pl.vanta.adventofcode.ParserSolver;
+
 import java.util.List;
 import java.util.stream.Stream;
 
 import static java.lang.Integer.parseInt;
 import static java.lang.Math.*;
 
-public class Day1 extends BaseDay<List<Integer>, Integer> {
+public class Day1 implements ParserSolver<List<Integer>, Integer> {
     @Override
     public int getDayNumber() {
         return 1;

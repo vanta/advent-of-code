@@ -1,5 +1,7 @@
 package pl.vanta.adventofcode.year2025;
 
+import pl.vanta.adventofcode.ParserSolver;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -11,7 +13,7 @@ import static java.util.Arrays.stream;
 import static java.util.Comparator.comparingInt;
 import static java.util.stream.IntStream.range;
 
-public class Day10 extends BaseDay<List<Day10.Machine>, Integer> {
+public class Day10 implements ParserSolver<List<Day10.Machine>, Integer> {
     @Override
     public int getDayNumber() {
         return 10;
