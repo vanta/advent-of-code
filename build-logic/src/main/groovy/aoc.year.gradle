@@ -1,0 +1,9 @@
+// Conventions for a yearXXXX module: shared code and Spock base specs come from :common
+plugins {
+    id 'aoc.groovy-conventions'
+}
+
+dependencies {
+    implementation project(':common')
+    testImplementation testFixtures(project(':common'))
+}

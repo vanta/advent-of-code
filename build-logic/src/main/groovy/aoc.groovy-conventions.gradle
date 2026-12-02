@@ -1,0 +1,28 @@
+// Conventions shared by every module: Groovy/Java 25 toolchain, common libraries, Spock tests run in parallel forks.
+plugins {
+    id 'groovy'
+}
+
+def libs = extensions.getByType(VersionCatalogsExtension).named('libs')
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(libs.findVersion('java').get().requiredVersion)
+    }
+}
+
+dependencies {
+    implementation libs.findBundle('aoc-implementation').get()
+
+    testImplementation libs.findBundle('aoc-test-implementation').get()
+    testRuntimeOnly libs.findBundle('aoc-test-runtime').get()
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+
+    systemProperty 'com.athaydes.spockframework.report.showCodeBlocks', true
+
+    // Spread spec classes over several test JVMs; separate JVMs keep specs isolated from each other's static state
+    maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))
+}

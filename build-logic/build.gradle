@@ -1,0 +1,4 @@
+plugins {
+    // Turns src/main/groovy/*.gradle into precompiled convention plugins (file name = plugin id)
+    id 'groovy-gradle-plugin'
+}
