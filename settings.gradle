@@ -1,2 +1,4 @@
 rootProject.name = 'advent-of-code'
 
+include 'common'
+include 'year2017', 'year2021', 'year2022', 'year2023', 'year2024', 'year2025', 'year2026'
