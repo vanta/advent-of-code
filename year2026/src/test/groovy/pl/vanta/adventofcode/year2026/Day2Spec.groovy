@@ -16,7 +16,7 @@ class Day2Spec extends BaseSpec2024 {
 
     @Override
     Integer getRealAnswer2() {
-        220355787
+        6259
     }
 
     @Override
@@ -29,7 +29,7 @@ class Day2Spec extends BaseSpec2024 {
     @Override
     List<Map> getTestData2() {
         [
-                [result: 193050],
+                [result: 32, suffix: '-part2'],
         ]
     }
 }

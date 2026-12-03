@@ -2,6 +2,9 @@ package pl.vanta.adventofcode.year2026;
 
 import pl.vanta.adventofcode.ParserSolver;
 
+import static java.util.Comparator.comparing;
+import static java.util.stream.Collectors.joining;
+
 public class Day2 implements ParserSolver<char[], Integer> {
     @Override
     public int getDayNumber() {
@@ -32,13 +35,31 @@ public class Day2 implements ParserSolver<char[], Integer> {
 
     @Override
     public Integer solve2(char[] parsedInput) {
-        return 100;
+        var newInput = new String(parsedInput)
+                .chars()
+                .mapToObj(c -> (char) c)
+                .sorted(comparing(this::dist).reversed())
+                .map(String::valueOf)
+                .collect(joining());
 
+        return solve(newInput.toCharArray());
     }
 
     private int index(char c) {
         return switch (c) {
             case 'r' -> 0;
+            case 'o' -> 1;
+            case 'y' -> 2;
+            case 'g' -> 3;
+            case 'b' -> 4;
+            case 'v' -> 5;
+            default -> throw new IllegalArgumentException("invalid character " + c);
+        };
+    }
+
+    private int dist(char c) {
+        return switch (c) {
+            case 'r' -> 6;
             case 'o' -> 1;
             case 'y' -> 2;
             case 'g' -> 3;
