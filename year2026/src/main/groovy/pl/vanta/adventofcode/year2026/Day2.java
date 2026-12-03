@@ -1,0 +1,50 @@
+package pl.vanta.adventofcode.year2026;
+
+import pl.vanta.adventofcode.ParserSolver;
+
+public class Day2 implements ParserSolver<char[], Integer> {
+    @Override
+    public int getDayNumber() {
+        return 2;
+    }
+
+    @Override
+    public char[] parse(String lines) {
+        return lines.toCharArray();
+    }
+
+    @Override
+    public Integer solve(char[] parsedInput) {
+        var hops = 0;
+
+        var previous = 'r';
+        for (char current : parsedInput) {
+            int dist = current == previous ? 0 : index(current) - index(previous);
+            if (dist <= 0) {
+                dist += 6;
+            }
+            hops += dist;
+            previous = current;
+        }
+
+        return hops;
+    }
+
+    @Override
+    public Integer solve2(char[] parsedInput) {
+        return 100;
+
+    }
+
+    private int index(char c) {
+        return switch (c) {
+            case 'r' -> 0;
+            case 'o' -> 1;
+            case 'y' -> 2;
+            case 'g' -> 3;
+            case 'b' -> 4;
+            case 'v' -> 5;
+            default -> throw new IllegalArgumentException("invalid character " + c);
+        };
+    }
+}
