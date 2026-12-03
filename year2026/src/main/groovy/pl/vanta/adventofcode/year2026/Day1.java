@@ -38,7 +38,14 @@ public class Day1 implements ParserSolver<List<Integer>, Integer> {
 
     @Override
     public Integer solve2(List<Integer> parsedInput) {
-        return -2;
+        return parsedInput.stream()
+                .collect(groupingBy(identity(), counting()))
+                .entrySet().stream()
+                .sorted(comparingByValue())
+                .limit(3)
+                .map(Entry::getKey)
+                .reduce(1, Math::multiplyExact);
+
     }
 
 }
