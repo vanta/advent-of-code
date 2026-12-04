@@ -6,7 +6,7 @@ import pl.vanta.adventofcode.ParserSolver;
 import java.util.*;
 import java.util.stream.Stream;
 
-public class Day3 implements ParserSolver<char[][], Integer> {
+public class Day3 implements ParserSolver<List<Location>, Integer> {
 
     private static final char TREE = '#';
 
@@ -16,29 +16,36 @@ public class Day3 implements ParserSolver<char[][], Integer> {
     }
 
     @Override
-    public char[][] parse(String lines) {
+    public List<Location> parse(String lines) {
 //        System.out.println(lines);
-
-        return Stream.of(lines.split("\n"))
+        var chars = Stream.of(lines.split("\n"))
                 .map(String::toCharArray)
                 .toArray(char[][]::new);
+
+        var trees = new ArrayList<Location>();
+        for (int i = 0; i < chars.length; i++) {
+            for (int j = 0; j < chars[i].length; j++) {
+                if (chars[i][j] == TREE) {
+                    trees.add(new Location(i, j));
+                }
+            }
+        }
+        return trees;
     }
 
     @Override
-    public Integer solve(char[][] parsedInput) {
-        var trees = loadTrees(parsedInput);
-
+    public Integer solve(List<Location> parsedInput) {
         var squares = 0;
-        for (int a = 0; a < trees.size(); a++) {
-            for (int b = a + 1; b < trees.size(); b++) {
-                if (canFormSquare(trees.get(a), trees.get(b))) {
-                    for (int c = b + 1; c < trees.size(); c++) {
-                        if (canFormSquare(trees.get(a), trees.get(b), trees.get(c))) {
-                            for (int d = c + 1; d < trees.size(); d++) {
-                                Location l1 = trees.get(a);
-                                Location l2 = trees.get(b);
-                                Location l3 = trees.get(c);
-                                Location l4 = trees.get(d);
+        for (int a = 0; a < parsedInput.size(); a++) {
+            for (int b = a + 1; b < parsedInput.size(); b++) {
+                if (canFormSquare(parsedInput.get(a), parsedInput.get(b))) {
+                    for (int c = b + 1; c < parsedInput.size(); c++) {
+                        if (canFormSquare(parsedInput.get(a), parsedInput.get(b), parsedInput.get(c))) {
+                            for (int d = c + 1; d < parsedInput.size(); d++) {
+                                Location l1 = parsedInput.get(a);
+                                Location l2 = parsedInput.get(b);
+                                Location l3 = parsedInput.get(c);
+                                Location l4 = parsedInput.get(d);
                                 if (isSquare(l1, l2, l3, l4)) {
                                     squares++;
                                 }
@@ -52,16 +59,9 @@ public class Day3 implements ParserSolver<char[][], Integer> {
         return squares;
     }
 
-    private static List<Location> loadTrees(char[][] parsedInput) {
+    private static List<Location> loadTrees(List<Location> parsedInput) {
         var trees = new ArrayList<Location>();
 
-        for (int i = 0; i < parsedInput.length; i++) {
-            for (int j = 0; j < parsedInput[i].length; j++) {
-                if (parsedInput[i][j] == TREE) {
-                    trees.add(new Location(i, j));
-                }
-            }
-        }
 
         return trees;
     }
@@ -101,7 +101,7 @@ public class Day3 implements ParserSolver<char[][], Integer> {
     }
 
     @Override
-    public Integer solve2(char[][] parsedInput) {
+    public Integer solve2(List<Location> parsedInput) {
 
         return 11;
     }
