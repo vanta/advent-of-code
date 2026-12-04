@@ -22,11 +22,7 @@ public class Day2 implements ParserSolver<char[], Integer> {
 
         var previous = 'r';
         for (char current : parsedInput) {
-            int dist = current == previous ? 0 : index(current) - index(previous);
-            if (dist <= 0) {
-                dist += 6;
-            }
-            hops += dist;
+            hops += dist(current, previous);
             previous = current;
         }
 
@@ -38,7 +34,7 @@ public class Day2 implements ParserSolver<char[], Integer> {
         var newInput = new String(parsedInput)
                 .chars()
                 .mapToObj(c -> (char) c)
-                .sorted(comparing(this::dist).reversed())
+                .sorted(comparing(this::distFromR).reversed())
                 .map(String::valueOf)
                 .collect(joining());
 
@@ -46,18 +42,6 @@ public class Day2 implements ParserSolver<char[], Integer> {
     }
 
     private int index(char c) {
-        return switch (c) {
-            case 'r' -> 0;
-            case 'o' -> 1;
-            case 'y' -> 2;
-            case 'g' -> 3;
-            case 'b' -> 4;
-            case 'v' -> 5;
-            default -> throw new IllegalArgumentException("invalid character " + c);
-        };
-    }
-
-    private int dist(char c) {
         return switch (c) {
             case 'r' -> 6;
             case 'o' -> 1;
@@ -68,4 +52,25 @@ public class Day2 implements ParserSolver<char[], Integer> {
             default -> throw new IllegalArgumentException("invalid character " + c);
         };
     }
+
+    private int dist(char c1, char c2) {
+        int dist = c1 == c2 ? 6 : index(c1) - index(c2);
+        if (dist < 0) {
+            dist += 6;
+        }
+        return dist;
+    }
+
+    private int distFromR(char c) {
+        return switch (c) {
+            case 'r' -> 6;
+            case 'o' -> 1;
+            case 'y' -> 2;
+            case 'g' -> 3;
+            case 'b' -> 4;
+            case 'v' -> 5;
+            default -> throw new IllegalArgumentException("invalid character " + c);
+        };
+    }
+
 }
