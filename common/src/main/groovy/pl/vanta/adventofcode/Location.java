@@ -2,7 +2,7 @@ package pl.vanta.adventofcode;
 
 import java.util.Set;
 
-import static java.lang.Math.*;
+import static java.lang.Math.abs;
 
 public record Location(int x, int y) {
     public Location up() {
@@ -89,4 +89,9 @@ public record Location(int x, int y) {
     public Offset offset(Location other) {
         return new Offset(other.x - x, other.y - y);
     }
+
+    public String toString() {
+        return "(" + x + "," + y + ")";
+    }
+
 }
