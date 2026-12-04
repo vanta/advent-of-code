@@ -35,20 +35,16 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
 
     @Override
     public Integer solve(List<Location> parsedInput) {
-        var squares = 0;
+        var squares = new HashSet<Square>();
         for (int a = 0; a < parsedInput.size(); a++) {
             for (int b = a + 1; b < parsedInput.size(); b++) {
                 if (canFormSquare(parsedInput.get(a), parsedInput.get(b))) {
                     for (int c = b + 1; c < parsedInput.size(); c++) {
                         if (canFormSquare(parsedInput.get(a), parsedInput.get(b), parsedInput.get(c))) {
-                            for (int d = c + 1; d < parsedInput.size(); d++) {
-                                Location l1 = parsedInput.get(a);
-                                Location l2 = parsedInput.get(b);
-                                Location l3 = parsedInput.get(c);
-                                Location l4 = parsedInput.get(d);
-                                if (isSquare(l1, l2, l3, l4)) {
-                                    squares++;
-                                }
+                            var missing = missingCorner(parsedInput.get(a), parsedInput.get(b), parsedInput.get(c));
+
+                            if (parsedInput.contains(missing)) {
+                                squares.add(new Square(Set.of(parsedInput.get(a), parsedInput.get(b), parsedInput.get(c), missing)));
                             }
                         }
                     }
@@ -56,14 +52,11 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
             }
         }
 
-        return squares;
+        return squares.size();
     }
 
-    private static List<Location> loadTrees(List<Location> parsedInput) {
-        var trees = new ArrayList<Location>();
-
-
-        return trees;
+    private static Location missingCorner(Location a, Location b, Location c) {
+        return new Location(a.x() ^ b.x() ^ c.x(), a.y() ^ b.y() ^ c.y());
     }
 
     private static boolean canFormSquare(Location a, Location b) {
@@ -100,10 +93,27 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
                 && xs.last() - xs.first() == ys.last() - ys.first();
     }
 
-    @Override
-    public Integer solve2(List<Location> parsedInput) {
-
-        return 11;
+    private boolean isSquare2(Location l1, Location l2, Location l3, Location l4) {
+        return Stream.of(
+                        l1.distanceSquared(l2),
+                        l1.distanceSquared(l3),
+                        l1.distanceSquared(l4),
+                        l2.distanceSquared(l3),
+                        l2.distanceSquared(l4),
+                        l3.distanceSquared(l4)
+                )
+                .distinct()
+                .count() == 2;
     }
 
+    @Override
+    public Integer solve2(List<Location> parsedInput) {
+        var squares = 0;
+
+
+        return squares;
+    }
+
+    record Square(Set<Location> corners) {
+    }
 }
