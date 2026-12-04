@@ -22,7 +22,16 @@ class Day3Spec extends BaseSpec2024 {
     @Override
     List<Map> getTestData1() {
         [
-                [result: 30]
+                [result: 30, suffix: '-thirty'],
+                [result: 5, suffix: '-five'],
+                [result: 2, suffix: '-two-1'],
+                [result: 2, suffix: '-two-2'],
+                [result: 2, suffix: '-two-3'],
+                [result: 2, suffix: '-two-4'],
+                [result: 1, suffix: '-one-1'],
+                [result: 1, suffix: '-one-2'],
+                [result: 1, suffix: '-one-3'],
+                [result: 1, suffix: '-one-4'],
         ]
     }
 
