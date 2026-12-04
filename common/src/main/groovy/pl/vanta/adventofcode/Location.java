@@ -74,6 +74,10 @@ public record Location(int x, int y) {
         return abs(x - other.x) + abs(y - other.y);
     }
 
+    public int distanceSquared(Location other) {
+        return Math.powExact(x - other.x, 2) + Math.powExact(y - other.y, 2);
+    }
+
     public boolean isDiagonalNeighbour(Location other) {
         return abs(x - other.x) == 1 && abs(y - other.y) == 1;
     }

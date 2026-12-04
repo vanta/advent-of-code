@@ -45,6 +45,19 @@ public class Day3 implements ParserSolver<char[][], Integer> {
         return trees;
     }
 
+    private boolean isSquare(Location l1, Location l2, Location l3, Location l4) {
+        return Stream.of(
+                        l1.distanceSquared(l2),
+                        l1.distanceSquared(l3),
+                        l1.distanceSquared(l4),
+                        l2.distanceSquared(l3),
+                        l2.distanceSquared(l4),
+                        l3.distanceSquared(l4)
+                )
+                .distinct()
+                .count() == 2;
+    }
+
     @Override
     public Integer solve2(char[][] parsedInput) {
 
