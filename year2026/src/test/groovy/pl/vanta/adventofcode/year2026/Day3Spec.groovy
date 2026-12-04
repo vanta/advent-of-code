@@ -38,7 +38,14 @@ class Day3Spec extends BaseSpec2024 {
     @Override
     List<Map> getTestData2() {
         [
-                [result: 1],
+                [result: 1, suffix: '-part2-one-1'],
+                [result: 1, suffix: '-part2-one-2'],
+                [result: 1, suffix: '-part2-one-3'],
+                [result: 1, suffix: '-part2-one-4'],
+                [result: 5, suffix: '-part2-five'],
+                [result: 6, suffix: '-part2-six-1'],
+                [result: 6, suffix: '-part2-six-2'],
+                [result: 196, suffix: '-part2-196'],
         ]
     }
 }
