@@ -17,7 +17,7 @@ public class Day3 implements ParserSolver<char[][], Integer> {
 
     @Override
     public char[][] parse(String lines) {
-        System.out.println(lines);
+//        System.out.println(lines);
 
         return Stream.of(lines.split("\n"))
                 .map(String::toCharArray)
@@ -31,15 +31,18 @@ public class Day3 implements ParserSolver<char[][], Integer> {
         var squares = 0;
         for (int a = 0; a < trees.size(); a++) {
             for (int b = a + 1; b < trees.size(); b++) {
-                for (int c = b + 1; c < trees.size(); c++) {
-                    for (int d = c + 1; d < trees.size(); d++) {
-                        Location l1 = trees.get(a);
-                        Location l2 = trees.get(b);
-                        Location l3 = trees.get(c);
-                        Location l4 = trees.get(d);
-                        if (isSquare(l1, l2, l3, l4)) {
-                            System.out.printf("%s, %s, %s, %s can for ma square%n", l1, l2, l3, l4);
-                            squares++;
+                if (canFormSquare(trees.get(a), trees.get(b))) {
+                    for (int c = b + 1; c < trees.size(); c++) {
+                        if (canFormSquare(trees.get(a), trees.get(b), trees.get(c))) {
+                            for (int d = c + 1; d < trees.size(); d++) {
+                                Location l1 = trees.get(a);
+                                Location l2 = trees.get(b);
+                                Location l3 = trees.get(c);
+                                Location l4 = trees.get(d);
+                                if (isSquare(l1, l2, l3, l4)) {
+                                    squares++;
+                                }
+                            }
                         }
                     }
                 }
@@ -61,6 +64,24 @@ public class Day3 implements ParserSolver<char[][], Integer> {
         }
 
         return trees;
+    }
+
+    static boolean canFormSquare(Location a, Location b) {
+        int dx = Math.abs(a.x() - b.x());
+        int dy = Math.abs(a.y() - b.y());
+        if (dx == 0 && dy == 0) return false;
+        if (dx == 0 || dy == 0) return true;
+        return dx == dy;
+    }
+
+    static boolean canFormSquare(Location a, Location b, Location c) {
+        TreeSet<Integer> xs = new TreeSet<>(List.of(a.x(), b.x(), c.x()));
+        TreeSet<Integer> ys = new TreeSet<>(List.of(a.y(), b.y(), c.y()));
+        Set<Location> distinct = new HashSet<>(List.of(a, b, c));
+
+        return xs.size() == 2 && ys.size() == 2
+                && distinct.size() == 3
+                && xs.last() - xs.first() == ys.last() - ys.first();
     }
 
     private boolean isSquare(Location l1, Location l2, Location l3, Location l4) {
