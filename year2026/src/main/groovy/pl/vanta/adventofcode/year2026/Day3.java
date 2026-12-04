@@ -53,6 +53,23 @@ public class Day3 implements ParserSolver<Set<Location>, Integer> {
 
     @Override
     public Integer solve2(Set<Location> trees) {
-        return 0;
+        var squares = 0;
+
+        for (var a : trees) {
+            for (var b : trees) {
+                int dx = b.x() - a.x();
+                int dy = b.y() - a.y();
+
+                // a square's 4 directed sides are v, rot(v), -v, -rot(v):
+                // exactly one of them has dx > 0 && dy >= 0, so each square is counted once
+                if (dx > 0 && dy >= 0
+                        && trees.contains(b.move(-dy, dx))
+                        && trees.contains(a.move(-dy, dx))) {
+                    squares++;
+                }
+            }
+        }
+
+        return squares;
     }
 }
