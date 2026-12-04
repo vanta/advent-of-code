@@ -92,42 +92,12 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
         return squares.size();
     }
 
-    private static Location missingCorner(Location a, Location b, Location c) {
-        return new Location(a.x() ^ b.x() ^ c.x(), a.y() ^ b.y() ^ c.y());
-    }
-
     private static boolean canFormSquare(Location a, Location b) {
         int dx = Math.abs(a.x() - b.x());
         int dy = Math.abs(a.y() - b.y());
         if (dx == 0 && dy == 0) return false;
         if (dx == 0 || dy == 0) return true;
         return dx == dy;
-    }
-
-    private static boolean canFormSquare(Location a, Location b, Location c) {
-        TreeSet<Integer> xs = new TreeSet<>(List.of(a.x(), b.x(), c.x()));
-        TreeSet<Integer> ys = new TreeSet<>(List.of(a.y(), b.y(), c.y()));
-        Set<Location> distinct = new HashSet<>(List.of(a, b, c));
-
-        return xs.size() == 2 && ys.size() == 2
-                && distinct.size() == 3
-                && xs.last() - xs.first() == ys.last() - ys.first();
-    }
-
-    private boolean isSquare(Location l1, Location l2, Location l3, Location l4) {
-        TreeSet<Integer> xs = new TreeSet<>();
-        TreeSet<Integer> ys = new TreeSet<>();
-        Set<Location> distinct = new HashSet<>();
-
-        for (Location pt : new Location[]{l1, l2, l3, l4}) {
-            xs.add(pt.x());
-            ys.add(pt.y());
-            distinct.add(pt);
-        }
-
-        return xs.size() == 2 && ys.size() == 2
-                && distinct.size() == 4
-                && xs.last() - xs.first() == ys.last() - ys.first();
     }
 
     private boolean isSquare2(Location l1, Location l2, Location l3, Location l4) {
