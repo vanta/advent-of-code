@@ -3,8 +3,9 @@ package pl.vanta.adventofcode.year2026;
 import pl.vanta.adventofcode.Location;
 import pl.vanta.adventofcode.ParserSolver;
 
-import java.util.*;
-import java.util.stream.Stream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 
 public class Day3 implements ParserSolver<List<Location>, Integer> {
 
@@ -17,110 +18,42 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
 
     @Override
     public List<Location> parse(String lines) {
-//        System.out.println(lines);
-        var chars = Stream.of(lines.split("\n"))
-                .map(String::toCharArray)
-                .toArray(char[][]::new);
-
+        var rows = lines.split("\n");
         var trees = new ArrayList<Location>();
-        for (int i = 0; i < chars.length; i++) {
-            for (int j = 0; j < chars[i].length; j++) {
-                if (chars[i][j] == TREE) {
-                    trees.add(new Location(i, j));
+
+        for (int x = 0; x < rows.length; x++) {
+            for (int y = 0; y < rows[x].length(); y++) {
+                if (rows[x].charAt(y) == TREE) {
+                    trees.add(new Location(x, y));
                 }
             }
         }
+
         return trees;
     }
 
     @Override
-    public Integer solve(List<Location> parsedInput) {
-        var squares = new HashSet<Square>();
-        for (int a = 0; a < parsedInput.size(); a++) {
-            for (int b = a + 1; b < parsedInput.size(); b++) {
-                var l1 = parsedInput.get(a);
-                var l2 = parsedInput.get(b);
+    public Integer solve(List<Location> trees) {
+        var treeSet = new HashSet<>(trees);
+        var squares = 0;
 
-                if (canFormSquare(l1, l2)) {
-                    int dx = l1.x() - l2.x();
-                    int dy = l1.y() - l2.y();
+        for (var topLeft : trees) {
+            for (var bottomRight : trees) {
+                int size = bottomRight.x() - topLeft.x();
 
-                    Location missign1, missing2;
-
-                    if (dy == 0) { // horizontal side
-                        int s = Math.abs(dx);
-                        missign1 = new Location(l1.x(), l1.y() + s);
-                        missing2 = new Location(l2.x(), l2.y() + s);
-
-                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
-                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
-                        }
-
-                        missign1 = new Location(l1.x(), l1.y() - s);
-                        missing2 = new Location(l2.x(), l2.y() - s);
-
-                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
-                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
-                        }
-                    } else if (dx == 0) { // vertical side
-                        int s = Math.abs(dy);
-                        missign1 = new Location(l1.x() + s, l1.y());
-                        missing2 = new Location(l2.x() + s, l2.y());
-
-                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
-                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
-                        }
-
-                        missign1 = new Location(l1.x() - s, l1.y());
-                        missing2 = new Location(l2.x() - s, l2.y());
-
-                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
-                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
-                        }
-                    } else if (Math.abs(dx) == Math.abs(dy)) {  // diagonal
-                        missign1 = new Location(l1.x(), l2.y());
-                        missing2 = new Location(l2.x(), l1.y());
-
-                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
-                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
-                        }
-                    }
+                if (size > 0 && bottomRight.y() - topLeft.y() == size
+                        && treeSet.contains(new Location(topLeft.x(), bottomRight.y()))
+                        && treeSet.contains(new Location(bottomRight.x(), topLeft.y()))) {
+                    squares++;
                 }
             }
         }
 
-        return squares.size();
-    }
-
-    private static boolean canFormSquare(Location a, Location b) {
-        int dx = Math.abs(a.x() - b.x());
-        int dy = Math.abs(a.y() - b.y());
-        if (dx == 0 && dy == 0) return false;
-        if (dx == 0 || dy == 0) return true;
-        return dx == dy;
-    }
-
-    private boolean isSquare2(Location l1, Location l2, Location l3, Location l4) {
-        return Stream.of(
-                        l1.distanceSquared(l2),
-                        l1.distanceSquared(l3),
-                        l1.distanceSquared(l4),
-                        l2.distanceSquared(l3),
-                        l2.distanceSquared(l4),
-                        l3.distanceSquared(l4)
-                )
-                .distinct()
-                .count() == 2;
-    }
-
-    @Override
-    public Integer solve2(List<Location> parsedInput) {
-        var squares = 0;
-
-
         return squares;
     }
 
-    private record Square(Set<Location> corners) {
+    @Override
+    public Integer solve2(List<Location> trees) {
+        return 0;
     }
 }
