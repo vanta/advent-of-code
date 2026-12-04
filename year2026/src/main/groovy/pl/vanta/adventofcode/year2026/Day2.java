@@ -2,27 +2,29 @@ package pl.vanta.adventofcode.year2026;
 
 import pl.vanta.adventofcode.ParserSolver;
 
-import static java.util.Comparator.comparing;
-import static java.util.stream.Collectors.joining;
+import static java.util.Comparator.comparingInt;
 
-public class Day2 implements ParserSolver<char[], Integer> {
+public class Day2 implements ParserSolver<String, Integer> {
+    private static final String COLORS = "roygbv";
+    private static final char START = 'r';
+
     @Override
     public int getDayNumber() {
         return 2;
     }
 
     @Override
-    public char[] parse(String lines) {
-        return lines.toCharArray();
+    public String parse(String lines) {
+        return lines.strip();
     }
 
     @Override
-    public Integer solve(char[] parsedInput) {
+    public Integer solve(String parsedInput) {
         var hops = 0;
+        var previous = START;
 
-        var previous = 'r';
-        for (char current : parsedInput) {
-            hops += dist(current, previous);
+        for (char current : parsedInput.toCharArray()) {
+            hops += dist(previous, current);
             previous = current;
         }
 
@@ -30,47 +32,25 @@ public class Day2 implements ParserSolver<char[], Integer> {
     }
 
     @Override
-    public Integer solve2(char[] parsedInput) {
-        var newInput = new String(parsedInput)
-                .chars()
-                .mapToObj(c -> (char) c)
-                .sorted(comparing(this::distFromR).reversed())
-                .map(String::valueOf)
-                .collect(joining());
+    public Integer solve2(String parsedInput) {
+        var sorted = parsedInput.chars()
+                .boxed()
+                .sorted(comparingInt((Integer c) -> dist(START, (char) c.intValue())).reversed())
+                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                .toString();
 
-        return solve(newInput.toCharArray());
+        return solve(sorted);
     }
 
-    private int index(char c) {
-        return switch (c) {
-            case 'r' -> 6;
-            case 'o' -> 1;
-            case 'y' -> 2;
-            case 'g' -> 3;
-            case 'b' -> 4;
-            case 'v' -> 5;
-            default -> throw new IllegalArgumentException("invalid character " + c);
-        };
+    private static int dist(char from, char to) {
+        return Math.floorMod(index(to) - index(from) - 1, COLORS.length()) + 1;
     }
 
-    private int dist(char c1, char c2) {
-        int dist = c1 == c2 ? 6 : index(c1) - index(c2);
-        if (dist < 0) {
-            dist += 6;
+    private static int index(char c) {
+        var index = COLORS.indexOf(c);
+        if (index < 0) {
+            throw new IllegalArgumentException("invalid character " + c);
         }
-        return dist;
+        return index;
     }
-
-    private int distFromR(char c) {
-        return switch (c) {
-            case 'r' -> 6;
-            case 'o' -> 1;
-            case 'y' -> 2;
-            case 'g' -> 3;
-            case 'b' -> 4;
-            case 'v' -> 5;
-            default -> throw new IllegalArgumentException("invalid character " + c);
-        };
-    }
-
 }
