@@ -3,11 +3,10 @@ package pl.vanta.adventofcode.year2026;
 import pl.vanta.adventofcode.Location;
 import pl.vanta.adventofcode.ParserSolver;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
+import java.util.Set;
 
-public class Day3 implements ParserSolver<List<Location>, Integer> {
+public class Day3 implements ParserSolver<Set<Location>, Integer> {
 
     private static final char TREE = '#';
 
@@ -17,9 +16,9 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
     }
 
     @Override
-    public List<Location> parse(String lines) {
+    public Set<Location> parse(String lines) {
         var rows = lines.split("\n");
-        var trees = new ArrayList<Location>();
+        var trees = new HashSet<Location>();
 
         for (int x = 0; x < rows.length; x++) {
             for (int y = 0; y < rows[x].length(); y++) {
@@ -33,17 +32,17 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
     }
 
     @Override
-    public Integer solve(List<Location> trees) {
-        var treeSet = new HashSet<>(trees);
+    public Integer solve(Set<Location> trees) {
         var squares = 0;
 
         for (var topLeft : trees) {
             for (var bottomRight : trees) {
-                int size = bottomRight.x() - topLeft.x();
+                int sizeX = bottomRight.x() - topLeft.x();
+                int sizeY = bottomRight.y() - topLeft.y();
 
-                if (size > 0 && bottomRight.y() - topLeft.y() == size
-                        && treeSet.contains(new Location(topLeft.x(), bottomRight.y()))
-                        && treeSet.contains(new Location(bottomRight.x(), topLeft.y()))) {
+                if (sizeX > 0 && sizeY == sizeX
+                        && trees.contains(new Location(topLeft.x(), bottomRight.y()))
+                        && trees.contains(new Location(bottomRight.x(), topLeft.y()))) {
                     squares++;
                 }
             }
@@ -53,7 +52,7 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
     }
 
     @Override
-    public Integer solve2(List<Location> trees) {
+    public Integer solve2(Set<Location> trees) {
         return 0;
     }
 }
