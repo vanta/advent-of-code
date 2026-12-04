@@ -21,8 +21,14 @@ public class Day4 implements ParserSolver<List<String>, Integer> {
 
     @Override
     public Integer solve(List<String> parsedInput) {
+        return parsedInput.stream()
+                .map(this::count)
+                .reduce(0, Integer::sum);
+    }
 
-        return 0;
+    private int count(String s) {
+
+        return 2;
     }
 
     @Override
