@@ -38,14 +38,51 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
         var squares = new HashSet<Square>();
         for (int a = 0; a < parsedInput.size(); a++) {
             for (int b = a + 1; b < parsedInput.size(); b++) {
-                if (canFormSquare(parsedInput.get(a), parsedInput.get(b))) {
-                    for (int c = b + 1; c < parsedInput.size(); c++) {
-                        if (canFormSquare(parsedInput.get(a), parsedInput.get(b), parsedInput.get(c))) {
-                            var missing = missingCorner(parsedInput.get(a), parsedInput.get(b), parsedInput.get(c));
+                var l1 = parsedInput.get(a);
+                var l2 = parsedInput.get(b);
 
-                            if (parsedInput.contains(missing)) {
-                                squares.add(new Square(Set.of(parsedInput.get(a), parsedInput.get(b), parsedInput.get(c), missing)));
-                            }
+                if (canFormSquare(l1, l2)) {
+                    int dx = l1.x() - l2.x();
+                    int dy = l1.y() - l2.y();
+
+                    Location missign1, missing2;
+
+                    if (dy == 0) { // horizontal side
+                        int s = Math.abs(dx);
+                        missign1 = new Location(l1.x(), l1.y() + s);
+                        missing2 = new Location(l2.x(), l2.y() + s);
+
+                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
+                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
+                        }
+
+                        missign1 = new Location(l1.x(), l1.y() - s);
+                        missing2 = new Location(l2.x(), l2.y() - s);
+
+                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
+                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
+                        }
+                    } else if (dx == 0) { // vertical side
+                        int s = Math.abs(dy);
+                        missign1 = new Location(l1.x() + s, l1.y());
+                        missing2 = new Location(l2.x() + s, l2.y());
+
+                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
+                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
+                        }
+
+                        missign1 = new Location(l1.x() - s, l1.y());
+                        missing2 = new Location(l2.x() - s, l2.y());
+
+                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
+                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
+                        }
+                    } else if (Math.abs(dx) == Math.abs(dy)) {  // diagonal
+                        missign1 = new Location(l1.x(), l2.y());
+                        missing2 = new Location(l2.x(), l1.y());
+
+                        if (parsedInput.contains(missign1) && parsedInput.contains(missing2)) {
+                            squares.add(new Square(Set.of(l1, l2, missign1, missing2)));
                         }
                     }
                 }
@@ -114,6 +151,6 @@ public class Day3 implements ParserSolver<List<Location>, Integer> {
         return squares;
     }
 
-    record Square(Set<Location> corners) {
+    private record Square(Set<Location> corners) {
     }
 }
