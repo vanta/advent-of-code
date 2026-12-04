@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 
 public class Day3 implements ParserSolver<char[][], Integer> {
 
-    public static final char TREE = '#';
+    private static final char TREE = '#';
 
     @Override
     public int getDayNumber() {
@@ -66,7 +66,7 @@ public class Day3 implements ParserSolver<char[][], Integer> {
         return trees;
     }
 
-    static boolean canFormSquare(Location a, Location b) {
+    private static boolean canFormSquare(Location a, Location b) {
         int dx = Math.abs(a.x() - b.x());
         int dy = Math.abs(a.y() - b.y());
         if (dx == 0 && dy == 0) return false;
@@ -74,7 +74,7 @@ public class Day3 implements ParserSolver<char[][], Integer> {
         return dx == dy;
     }
 
-    static boolean canFormSquare(Location a, Location b, Location c) {
+    private static boolean canFormSquare(Location a, Location b, Location c) {
         TreeSet<Integer> xs = new TreeSet<>(List.of(a.x(), b.x(), c.x()));
         TreeSet<Integer> ys = new TreeSet<>(List.of(a.y(), b.y(), c.y()));
         Set<Location> distinct = new HashSet<>(List.of(a, b, c));
@@ -105,6 +105,5 @@ public class Day3 implements ParserSolver<char[][], Integer> {
 
         return 11;
     }
-
 
 }
