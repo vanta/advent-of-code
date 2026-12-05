@@ -24,6 +24,6 @@ class Day2SolverSpec extends Specification {
 
     def 'should solve real data - part 2'() {
         expect:
-        solve2(parse(Day2Solver.getResource("/2021/day2.txt").text)) == -1
+        solve2(parse(Day2Solver.getResource("/2021/day2.txt").text)) == 1685186100
     }
 }
