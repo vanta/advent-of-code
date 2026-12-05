@@ -5,6 +5,8 @@ import pl.vanta.adventofcode.ParserSolver;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static java.lang.String.join;
+
 public class Day4 implements ParserSolver<List<String>, Integer> {
 
     private static final char WILDCARD = '?';
@@ -49,8 +51,6 @@ public class Day4 implements ParserSolver<List<String>, Integer> {
 
     @Override
     public Integer solve2(List<String> parsedInput) {
-
-
-        return 0;
+        return period(join("", parsedInput)).length();
     }
 }
