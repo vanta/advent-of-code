@@ -29,9 +29,7 @@ class Day13 {
             input.paper.fold(it.getOrientation(), it.getValue())
         }
 
-        input.paper.print()
-
-        0
+        input.paper.read()
     }
 
     static class Input {
@@ -81,6 +79,67 @@ class Day13 {
 
             println("Dots=$dots")
         }
+
+        // Letters are separated by columns without dots; each one is trimmed to its dots and looked up in GLYPHS
+        String read() {
+            def xs = dots.collect { it.getFirst() }
+            def ys = dots.collect { it.getSecond() }
+            def minY = ys.min()
+            def maxY = ys.max()
+
+            def letters = []
+            def current = []
+            for (int x = xs.min(); x <= xs.max() + 1; x++) {
+                def column = (minY..maxY).collect { y -> dots.contains(new Tuple2(x, y)) ? '#' : '.' }.join()
+                if (column.contains('#')) {
+                    current << column
+                } else if (current) {
+                    letters << current
+                    current = []
+                }
+            }
+
+            letters.collect { columns ->
+                def pattern = trim(columnsToRows(columns))
+                def letter = GLYPHS[pattern]
+                if (letter == null) {
+                    throw new IllegalStateException("Unknown letter:\n${pattern}")
+                }
+                letter
+            }.join()
+        }
+
+        private static List<String> columnsToRows(List<String> columns) {
+            (0..<columns[0].length()).collect { row -> columns.collect { it[row] }.join() }
+        }
+
+        // Removes empty rows and columns around the dots and joins the rows with '\n'
+        private static String trim(List<String> rows) {
+            def filled = rows.findAll { it.contains('#') }
+            def first = filled.collect { it.indexOf('#') }.min()
+            def last = filled.collect { it.lastIndexOf('#') }.max()
+            filled.collect { it.substring(first, last + 1) }.join('\n')
+        }
+
+        // The puzzle's 4x6 font, plus the 5x5 square produced by the example input
+        private static final Map<String, String> GLYPHS = [
+                A: ['.##.', '#..#', '#..#', '####', '#..#', '#..#'],
+                B: ['###.', '#..#', '###.', '#..#', '#..#', '###.'],
+                C: ['.##.', '#..#', '#...', '#...', '#..#', '.##.'],
+                E: ['####', '#...', '###.', '#...', '#...', '####'],
+                F: ['####', '#...', '###.', '#...', '#...', '#...'],
+                G: ['.##.', '#..#', '#...', '#.##', '#..#', '.###'],
+                H: ['#..#', '#..#', '####', '#..#', '#..#', '#..#'],
+                J: ['..##', '...#', '...#', '...#', '#..#', '.##.'],
+                K: ['#..#', '#.#.', '##..', '#.#.', '#.#.', '#..#'],
+                L: ['#...', '#...', '#...', '#...', '#...', '####'],
+                O: ['#####', '#...#', '#...#', '#...#', '#####'],
+                P: ['###.', '#..#', '#..#', '###.', '#...', '#...'],
+                R: ['###.', '#..#', '#..#', '###.', '#.#.', '#..#'],
+                S: ['.###', '#...', '#...', '.##.', '...#', '###.'],
+                U: ['#..#', '#..#', '#..#', '#..#', '#..#', '.##.'],
+                Z: ['####', '...#', '..#.', '.#..', '#...', '####'],
+        ].collectEntries { letter, rows -> [(trim(rows)): letter] }
 
         void print() {
             for (int j = 0; j <= maxY; j++) {
