@@ -33,26 +33,15 @@ public class Day3 implements ParserSolver<Set<Location>, Integer> {
 
     @Override
     public Integer solve(Set<Location> trees) {
-        var squares = 0;
-
-        for (var topLeft : trees) {
-            for (var bottomRight : trees) {
-                int sizeX = bottomRight.x() - topLeft.x();
-                int sizeY = bottomRight.y() - topLeft.y();
-
-                if (sizeX > 0 && sizeY == sizeX
-                        && trees.contains(new Location(topLeft.x(), bottomRight.y()))
-                        && trees.contains(new Location(bottomRight.x(), topLeft.y()))) {
-                    squares++;
-                }
-            }
-        }
-
-        return squares;
+        return countSquares(trees, false);
     }
 
     @Override
     public Integer solve2(Set<Location> trees) {
+        return countSquares(trees, true);
+    }
+
+    private static int countSquares(Set<Location> trees, boolean allowRotated) {
         var squares = 0;
 
         for (var a : trees) {
@@ -61,8 +50,9 @@ public class Day3 implements ParserSolver<Set<Location>, Integer> {
                 int dy = b.y() - a.y();
 
                 // a square's 4 directed sides are v, rot(v), -v, -rot(v):
-                // exactly one of them has dx > 0 && dy >= 0, so each square is counted once
-                if (dx > 0 && dy >= 0
+                // exactly one of them has dx > 0 && dy >= 0, so each square is counted once;
+                // axis-aligned squares are those whose side has dy == 0
+                if (dx > 0 && (allowRotated ? dy >= 0 : dy == 0)
                         && trees.contains(b.move(-dy, dx))
                         && trees.contains(a.move(-dy, dx))) {
                     squares++;
