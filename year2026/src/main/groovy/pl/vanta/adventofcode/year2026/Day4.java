@@ -7,6 +7,8 @@ import java.util.stream.Stream;
 
 public class Day4 implements ParserSolver<List<String>, Integer> {
 
+    private static final char WILDCARD = '?';
+
     @Override
     public int getDayNumber() {
         return 4;
@@ -14,7 +16,7 @@ public class Day4 implements ParserSolver<List<String>, Integer> {
 
     @Override
     public List<String> parse(String lines) {
-        return Stream.of(lines.split(","))
+        return Stream.of(lines.split("\n"))
                 .map(String::trim)
                 .toList();
     }
@@ -22,13 +24,27 @@ public class Day4 implements ParserSolver<List<String>, Integer> {
     @Override
     public Integer solve(List<String> parsedInput) {
         return parsedInput.stream()
-                .map(this::count)
+                .map(Day4::period)
+                .map(String::length)
                 .reduce(0, Integer::sum);
     }
 
-    private int count(String s) {
-
-        return 2;
+    private static String period(String s) {
+        int n = s.length();
+        outer:
+        for (int p = 1; p <= n; p++) {
+            char[] unit = new char[p];
+            java.util.Arrays.fill(unit, WILDCARD);
+            for (int i = 0; i < n; i++) {
+                char c = s.charAt(i);
+                if (c == WILDCARD) continue;
+                int r = i % p;
+                if (unit[r] == WILDCARD) unit[r] = c;    // first known char for this slot
+                else if (unit[r] != c) continue outer; // conflict, so p is not a period
+            }
+            return new String(unit);
+        }
+        return s; // only reached for the empty string
     }
 
     @Override
