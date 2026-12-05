@@ -1,0 +1,35 @@
+package pl.vanta.adventofcode.year2026
+
+import pl.vanta.adventofcode.BaseSpec2024
+import pl.vanta.adventofcode.ParserSolver
+
+class Day5Spec extends BaseSpec2024 {
+    @Override
+    ParserSolver getParserSolver() {
+        new Day5()
+    }
+
+    @Override
+    Integer getRealAnswer1() {
+        8221
+    }
+
+    @Override
+    Integer getRealAnswer2() {
+        1837
+    }
+
+    @Override
+    List<Map> getTestData1() {
+        [
+                [result: 4268],
+        ]
+    }
+
+    @Override
+    List<Map> getTestData2() {
+        [
+                [result: 16],
+        ]
+    }
+}
