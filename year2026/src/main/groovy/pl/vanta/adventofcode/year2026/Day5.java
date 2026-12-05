@@ -2,6 +2,7 @@ package pl.vanta.adventofcode.year2026;
 
 import pl.vanta.adventofcode.ParserSolver;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -38,10 +39,51 @@ public class Day5 implements ParserSolver<List<Day5.Button>, Integer> {
     @Override
     public Integer solve(List<Day5.Button> parsedInput) {
 
+        var values = new HashSet<Integer>();
 
-        return 0;
+        for (int x = 0; x < parsedInput.size(); x++) {
+            for (int y = 0; y < parsedInput.size(); y++) {
+                for (int z = 0; z < parsedInput.size(); z++) {
+                    var b1 = parsedInput.get(x);
+                    var b2 = parsedInput.get(y);
+                    var b3 = parsedInput.get(z);
+
+                    values.add(evaluate(b1));
+                    values.add(evaluate(b2));
+                    values.add(evaluate(b3));
+
+                    values.add(evaluate(b1, b2));
+                    values.add(evaluate(b2, b1));
+                    values.add(evaluate(b2, b3));
+                    values.add(evaluate(b3, b2));
+                    values.add(evaluate(b1, b3));
+                    values.add(evaluate(b3, b1));
+
+                    values.add(evaluate(b1, b2, b3));
+                    values.add(evaluate(b1, b3, b2));
+                    values.add(evaluate(b2, b1, b3));
+                    values.add(evaluate(b2, b3, b1));
+                    values.add(evaluate(b3, b1, b2));
+                    values.add(evaluate(b3, b2, b1));
+                }
+            }
+        }
+
+        return values.stream()
+                .reduce(0, Integer::sum);
     }
 
+    private int evaluate(Button b1) {
+        return b1.press(0);
+    }
+
+    private int evaluate(Button b1, Button b2) {
+        return b2.press(b1.press(0));
+    }
+
+    private int evaluate(Button b1, Button b2, Button b3) {
+        return b3.press(b2.press(b1.press(0)));
+    }
 
     @Override
     public Integer solve2(List<Day5.Button> parsedInput) {
