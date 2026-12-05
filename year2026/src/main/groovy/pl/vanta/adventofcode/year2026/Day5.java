@@ -11,9 +11,10 @@ import static java.lang.Integer.parseInt;
 import static java.lang.Integer.toOctalString;
 import static java.util.stream.Collectors.toSet;
 
-public class Day5 implements ParserSolver<List<Day5.Button>, Integer> {
+public class Day5 implements ParserSolver<List<Day5.Button>, Long> {
 
     private static final int MAX_PRESSES = 3;
+    public static final int LIMIT = 9_999;
 
     @Override
     public int getDayNumber() {
@@ -41,7 +42,13 @@ public class Day5 implements ParserSolver<List<Day5.Button>, Integer> {
     }
 
     @Override
-    public Integer solve(List<Day5.Button> buttons) {
+    public Long solve(List<Day5.Button> buttons) {
+        return possibleValues(buttons).stream()
+                .mapToLong(i -> (long) i)
+                .sum();
+    }
+
+    private static Set<Integer> possibleValues(List<Button> buttons) {
         var reachable = new HashSet<Integer>();
         Set<Integer> current = Set.of(0);
 
@@ -51,17 +58,41 @@ public class Day5 implements ParserSolver<List<Day5.Button>, Integer> {
                     .collect(toSet());
             reachable.addAll(current);
         }
-
-        return reachable.stream()
-                .mapToInt(Integer::intValue)
-                .sum();
+        return reachable;
     }
 
     @Override
-    public Integer solve2(List<Day5.Button> parsedInput) {
+    public Long solve2(List<Day5.Button> buttons) {
+        return possibleValues2(buttons).stream()
+                .mapToLong(i -> (long) i)
+                .sum();
+    }
 
+    private static Set<Integer> possibleValues2(List<Button> buttons) {
+        var reachable = new HashSet<Integer>();
+        var current = Set.of(0);
 
-        return 0;
+        var stop = false;
+        do {
+            current = current.stream()
+                    .flatMap(value -> aaaaa(buttons, value))
+                    .collect(toSet());
+            var oldSize = reachable.size();
+            reachable.addAll(current);
+            if (oldSize == current.size()) {
+                stop = true;
+            }
+        } while (!stop);
+        return reachable;
+    }
+
+    private static Stream<Integer> aaaaa(List<Button> buttons, Integer value) {
+        return buttons.stream()
+                .map(button -> {
+                    int newValue = button.press(value);
+
+                    return newValue > LIMIT ? value : newValue;
+                });
     }
 
     public interface Button {
@@ -74,7 +105,6 @@ public class Day5 implements ParserSolver<List<Day5.Button>, Integer> {
             return currentValue == 0
                     ? number
                     : parseInt(String.valueOf(currentValue) + number);
-
         }
     }
 
