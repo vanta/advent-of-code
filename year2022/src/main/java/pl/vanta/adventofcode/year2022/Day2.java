@@ -1,111 +1,104 @@
-package pl.vanta.adventofcode.year2022
+package pl.vanta.adventofcode.year2022;
 
-import pl.vanta.adventofcode.ParserSolver
+import pl.vanta.adventofcode.ParserSolver;
 
-import static pl.vanta.adventofcode.year2022.Day2.Result.DRAW
-import static pl.vanta.adventofcode.year2022.Day2.Result.LOSE
-import static pl.vanta.adventofcode.year2022.Day2.Result.WIN
-import static pl.vanta.adventofcode.year2022.Day2.RockPaperScissors.PAPER
-import static pl.vanta.adventofcode.year2022.Day2.RockPaperScissors.ROCK
-import static pl.vanta.adventofcode.year2022.Day2.RockPaperScissors.SCISSORS
+import java.util.List;
 
-class Day2 implements ParserSolver<List<Tuple2<String, String>>, Integer> {
+public class Day2 implements ParserSolver<List<Day2.Round>, Integer> {
     @Override
-    int getDayNumber() {
-        2
+    public int getDayNumber() {
+        return 2;
     }
 
     @Override
-    List<Tuple2<String, String>> parse(final String lines) {
-        lines.split('\n')
-                .collect { it.split(' ') }
-                .collect { new Tuple2<>(it[0], it[1]) }
+    public List<Round> parse(String lines) {
+        return lines.lines()
+                .map(line -> line.split(" "))
+                .map(parts -> new Round(parts[0], parts[1]))
+                .toList();
     }
 
     @Override
-    Integer solve(final List<Tuple2<String, String>> parsedInput) {
-        parsedInput
-                .collect { new Tuple2<>(map(it.first), map(it.second)) }
-                .collect { it.getSecond().points(it.getFirst()) }
-                .sum() as Integer
+    public Integer solve(List<Round> parsedInput) {
+        return parsedInput.stream()
+                .mapToInt(round -> map(round.second()).points(map(round.first())))
+                .sum();
     }
 
     @Override
-    Integer solve2(final List<Tuple2<String, String>> parsedInput) {
-        parsedInput
-                .collect { new Tuple2<RockPaperScissors, Result>(map(it.first), mapResult(it.second)) }
-                .collect { new Tuple2<>(it.first, figureOut(it.first, it.second)) }
-                .collect { it.getSecond().points(it.getFirst()) }
-                .sum() as Integer
+    public Integer solve2(List<Round> parsedInput) {
+        return parsedInput.stream()
+                .mapToInt(round -> {
+                    var opponent = map(round.first());
+                    return figureOut(opponent, mapResult(round.second())).points(opponent);
+                })
+                .sum();
     }
 
     static RockPaperScissors map(String s) {
-        switch (s) {
-            case 'A':
-            case 'X': return ROCK
-            case 'B':
-            case 'Y': return PAPER
-            case 'C':
-            case 'Z': return SCISSORS
-        }
+        return switch (s) {
+            case "A", "X" -> RockPaperScissors.ROCK;
+            case "B", "Y" -> RockPaperScissors.PAPER;
+            case "C", "Z" -> RockPaperScissors.SCISSORS;
+            default -> throw new IllegalArgumentException("Unknown shape: " + s);
+        };
     }
 
-    RockPaperScissors figureOut(RockPaperScissors opponent, Result expectedResult) {
-        if (expectedResult == DRAW) {
-            opponent
-        } else if (expectedResult == WIN) {
-            RockPaperScissors.values()[opponent.loseTo]
-        } else {
-            RockPaperScissors.values()[opponent.winsOver]
-        }
+    static Result mapResult(String s) {
+        return switch (s) {
+            case "X" -> Result.LOSE;
+            case "Y" -> Result.DRAW;
+            case "Z" -> Result.WIN;
+            default -> throw new IllegalArgumentException("Unknown result: " + s);
+        };
+    }
+
+    static RockPaperScissors figureOut(RockPaperScissors opponent, Result expectedResult) {
+        return switch (expectedResult) {
+            case DRAW -> opponent;
+            case WIN -> RockPaperScissors.values()[opponent.loseTo];
+            case LOSE -> RockPaperScissors.values()[opponent.winsOver];
+        };
+    }
+
+    record Round(String first, String second) {
     }
 
     enum Result {
         LOSE, DRAW, WIN
     }
 
-    static Result mapResult(String s) {
-        switch (s) {
-            case 'X': return LOSE
-            case 'Y': return DRAW
-            case 'Z': return WIN
-        }
-    }
-
     enum RockPaperScissors {
-        ROCK(2, 1), PAPER(0, 2), SCISSORS(1, 0)
+        ROCK(2, 1), PAPER(0, 2), SCISSORS(1, 0);
 
-        private final int winsOver
-        private final int loseTo
+        private final int winsOver;
+        private final int loseTo;
 
-        RockPaperScissors(final int winsOver, int loseTo) {
-            this.winsOver = winsOver
-            this.loseTo = loseTo
+        RockPaperScissors(int winsOver, int loseTo) {
+            this.winsOver = winsOver;
+            this.loseTo = loseTo;
         }
 
-        int points(RockPaperScissors rps) {
-            def initialPoints = this.ordinal() + 1
-
-            initialPoints + resultPoints(rps)
+        int points(RockPaperScissors opponent) {
+            return ordinal() + 1 + resultPoints(opponent);
         }
 
         Result result(RockPaperScissors opponent) {
             if (this == opponent) {
-                return DRAW
-            } else if (this.winsOver == opponent.ordinal()) {
-                return WIN
+                return Result.DRAW;
+            } else if (winsOver == opponent.ordinal()) {
+                return Result.WIN;
             } else {
-                return LOSE
+                return Result.LOSE;
             }
         }
 
-        private int resultPoints(RockPaperScissors rps) {
-            switch (this.result(rps)) {
-                case WIN: return 6
-                case DRAW: return 3
-                case LOSE: return 0
-            }
+        private int resultPoints(RockPaperScissors opponent) {
+            return switch (result(opponent)) {
+                case WIN -> 6;
+                case DRAW -> 3;
+                case LOSE -> 0;
+            };
         }
-
     }
 }

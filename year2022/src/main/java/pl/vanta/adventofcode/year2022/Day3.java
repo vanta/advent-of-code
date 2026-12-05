@@ -1,59 +1,68 @@
-package pl.vanta.adventofcode.year2022
+package pl.vanta.adventofcode.year2022;
 
-import pl.vanta.adventofcode.ParserSolver
+import pl.vanta.adventofcode.ParserSolver;
 
-class Day3 implements ParserSolver<List<String>, Integer> {
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Gatherers;
+
+public class Day3 implements ParserSolver<List<String>, Integer> {
+    private static final int GROUP_SIZE = 3;
+
     @Override
-    int getDayNumber() {
-        3
+    public int getDayNumber() {
+        return 3;
     }
 
     @Override
-    List<String> parse(final String lines) {
-        lines.split('\n') as List
+    public List<String> parse(String lines) {
+        return lines.lines().toList();
     }
 
     @Override
-    Integer solve(final List<String> parsedInput) {
-        parsedInput
-                .collect { new Tuple2<String, String>(it.substring(0, it.length() / 2 as int), it.substring(it.length() / 2 as int)) }
-                .collect { new Tuple2<Set, Set>(it.first.chars as Set, (it.second.chars as Set)) }
-                .collect { getCommon(it.first, it.second) }
-                .collect { it.first() }
-                .collect { getValue(it) }
-                .sum() as Integer
+    public Integer solve(List<String> parsedInput) {
+        return parsedInput.stream()
+                .map(rucksack -> {
+                    int half = rucksack.length() / 2;
+                    return List.of(rucksack.substring(0, half), rucksack.substring(half));
+                })
+                .mapToInt(Day3::commonItemValue)
+                .sum();
     }
 
     @Override
-    Integer solve2(final List<String> parsedInput) {
-        def result = []
-        for (int i = 0; i < parsedInput.size(); i += 3) {
-            result << [parsedInput[i + 0], parsedInput[i + 1], parsedInput[i + 2]]
-        }
-
-        result
-                .collect { getCommon(it[0].chars as Set, it[1].chars as Set, it[2].chars as Set) }
-                .collect { it.first() }
-                .collect { getValue(it) }
-                .sum() as Integer
+    public Integer solve2(List<String> parsedInput) {
+        return parsedInput.stream()
+                .gather(Gatherers.windowFixed(GROUP_SIZE))
+                .mapToInt(Day3::commonItemValue)
+                .sum();
     }
 
-    static int getValue(Character c) {
-        if (c.isLowerCase()) {
-            return c.charValue() - 96
-        } else if (c.isUpperCase()) {
-            return c.charValue() - 38
+    private static int commonItemValue(List<String> parts) {
+        return getValue(getCommon(parts).iterator().next());
+    }
+
+    static Set<Character> getCommon(List<String> parts) {
+        Set<Character> common = new HashSet<>(chars(parts.getFirst()));
+        parts.forEach(part -> common.retainAll(chars(part)));
+        return common;
+    }
+
+    private static Set<Character> chars(String s) {
+        return s.chars()
+                .mapToObj(c -> (char) c)
+                .collect(Collectors.toSet());
+    }
+
+    static int getValue(char c) {
+        if (Character.isLowerCase(c)) {
+            return c - 'a' + 1;
+        } else if (Character.isUpperCase(c)) {
+            return c - 'A' + 27;
         } else {
-            return -1
+            return -1;
         }
     }
-
-    static Set<Character> getCommon(Set<Character> s1, Set<Character> s2) {
-        s1.intersect(s2)
-    }
-
-    static Set<Character> getCommon(Set<Character> s1, Set<Character> s2, Set<Character> s3) {
-        s1.intersect(s2).intersect(s3)
-    }
-
 }
