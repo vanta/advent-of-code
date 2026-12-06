@@ -15,6 +15,12 @@ import static java.util.stream.IntStream.range;
 
 public class Day11 implements ParserSolver<char[][], Long> {
 
+    private final int expand;
+
+    public Day11(int expand) {
+        this.expand = expand;
+    }
+
     @Override
     public int getDayNumber() {
         return 11;
@@ -29,12 +35,12 @@ public class Day11 implements ParserSolver<char[][], Long> {
 
     @Override
     public Long solve(char[][] parsedInput) {
-        return solveCommon(parsedInput, 2);
+        return solveCommon(parsedInput, expand);
     }
 
     @Override
     public Long solve2(char[][] parsedInput) {
-        return solveCommon(parsedInput, 1000000);
+        return solveCommon(parsedInput, expand);
     }
 
     private long solveCommon(char[][] parsedInput, int expandRatio) {

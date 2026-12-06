@@ -7,7 +7,12 @@ import pl.vanta.adventofcode.ParserSolver
 class Day11Spec extends BaseSpec2023 {
     @Override
     ParserSolver getParserSolver() {
-        new Day11()
+        new Day11(2)
+    }
+
+    @Override
+    ParserSolver getParserSolverPart2() {
+        new Day11(1000000)
     }
 
     @Override
@@ -20,7 +25,8 @@ class Day11Spec extends BaseSpec2023 {
     @Override
     List<Map> getTestData2() {
         [
-                [result: 8410],
+                [result: 1030, solver: new Day11(10)],
+                [result: 8410, solver: new Day11(100)],
         ]
     }
 
