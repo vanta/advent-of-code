@@ -42,14 +42,12 @@ public class Day6 implements ParserSolver<Set<Day6.Light>, Integer> {
             }
         }
 
-        var outer = outer(all);
-
-        var result = aaaa(all, new HashSet<>(outer));
+        var result = narrow(all, new HashSet<>(outer(all)));
 
         return result.stream().findFirst().get();
     }
 
-    private Set<Integer> aaaa(Map<Integer, Set<Integer>> all, Set<Integer> excluded) {
+    private Set<Integer> narrow(Map<Integer, Set<Integer>> all, Set<Integer> excluded) {
         if (all.size() == 1) {
             return all.keySet();
         }
@@ -61,7 +59,7 @@ public class Day6 implements ParserSolver<Set<Day6.Light>, Integer> {
                 .map(Map.Entry::getKey)
                 .collect(toSet());
 
-        return aaaa(all, newExcluded);
+        return narrow(all, newExcluded);
     }
 
     private Set<Integer> outer(Map<Integer, Set<Integer>> all) {
