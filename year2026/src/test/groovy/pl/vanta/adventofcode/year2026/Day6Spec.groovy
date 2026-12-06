@@ -11,7 +11,7 @@ class Day6Spec extends BaseSpec2024 {
 
     @Override
     Integer getRealAnswer1() {
-        11
+        1315
     }
 
     @Override

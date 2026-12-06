@@ -4,6 +4,7 @@ import pl.vanta.adventofcode.ParserSolver;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -36,12 +37,38 @@ public class Day6 implements ParserSolver<Set<Day6.Light>, Integer> {
         for (Day6.Light light : input) {
             all.merge(light.number, light.neighbours, (s1, s2) -> new HashSet<>(union(s1, s2)));
 
-            for(Integer neighbour : light.neighbours) {
+            for (Integer neighbour : light.neighbours) {
                 all.merge(neighbour, Set.of(light.number), (s1, s2) -> new HashSet<>(union(s1, s2)));
             }
         }
 
-        return 0;
+        var outer = outer(all);
+
+        var result = aaaa(all, new HashSet<>(outer));
+
+        return result.stream().findFirst().get();
+    }
+
+    private Set<Integer> aaaa(Map<Integer, Set<Integer>> all, Set<Integer> excluded) {
+        if (all.size() == 1) {
+            return all.keySet();
+        }
+
+        excluded.forEach(all::remove);
+
+        var newExcluded = all.entrySet().stream()
+                .filter(e -> e.getValue().stream().anyMatch(excluded::contains))
+                .map(Map.Entry::getKey)
+                .collect(toSet());
+
+        return aaaa(all, newExcluded);
+    }
+
+    private Set<Integer> outer(Map<Integer, Set<Integer>> all) {
+        return all.entrySet().stream()
+                .filter(e -> e.getValue().size() != 4)
+                .map(Map.Entry::getKey)
+                .collect(toSet());
     }
 
     @Override
