@@ -1,91 +1,85 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day9 {
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
-    static int[][] parse(String input) {
-        input.split('\n')
-                .collect { it.split('').collect { it as int }.toArray() }
-                .toArray()
+public class Day9 {
+    private static final int MAX_HEIGHT = 9;
+    private static final int[][] NEIGHBOURS = {{-1, 0}, {0, -1}, {1, 0}, {0, 1}};
+
+    public static int[][] parse(String input) {
+        return input.lines()
+                .map(line -> line.trim().chars().map(c -> c - '0').toArray())
+                .toArray(int[][]::new);
     }
 
-    static int solve(int[][] input) {
-        println("Input=$input")
-
-        int result = 0
+    public static int solve(int[][] input) {
+        int result = 0;
 
         for (int i = 0; i < input.length; i++) {
             for (int j = 0; j < input[i].length; j++) {
                 if (isLowest(input, i, j)) {
-                    result += input[i][j]
-                    result += 1
+                    result += input[i][j] + 1;
                 }
             }
         }
 
-        result
+        return result;
     }
 
-    static long solve2(int[][] input) {
-        def lowest = []
+    public static long solve2(int[][] input) {
+        List<Integer> basinSizes = new ArrayList<>();
 
         for (int i = 0; i < input.length; i++) {
             for (int j = 0; j < input[i].length; j++) {
                 if (isLowest(input, i, j)) {
-                    lowest << [i, j]
+                    basinSizes.add(basinSize(input, i, j, new boolean[input.length][input[0].length]));
                 }
             }
         }
 
-        def basinsSizes = lowest
-                .collect { findBasinSize(it[0], it[1], input, []) }
-                .sort()
-                .reverse()
-
-        basinsSizes[0] * basinsSizes[1] * basinsSizes[2]
+        return basinSizes.stream()
+                .sorted(Comparator.reverseOrder())
+                .limit(3)
+                .mapToLong(Integer::longValue)
+                .reduce(1, Math::multiplyExact);
     }
 
     static boolean isLowest(int[][] input, int i, int j) {
-        int current = input[i][j]
+        for (int[] offset : NEIGHBOURS) {
+            int ni = i + offset[0];
+            int nj = j + offset[1];
 
-        if (i > 0 && current >= input[i - 1][j]) {
-            return false
-        }
-        if (j > 0 && current >= input[i][j - 1]) {
-            return false
-        }
-        if (i < input.length - 1 && current >= input[i + 1][j]) {
-            return false
-        }
-        if (j < input[i].length - 1 && current >= input[i][j + 1]) {
-            return false
+            if (inside(input, ni, nj) && input[i][j] >= input[ni][nj]) {
+                return false;
+            }
         }
 
-        return true
+        return true;
     }
 
-    static int findBasinSize(int i, int j, int[][] input, def basin) {
-        int current = input[i][j]
-        basin << [i, j]
+    // Grows the basin uphill from (i, j), stopping at height 9
+    private static int basinSize(int[][] input, int i, int j, boolean[][] visited) {
+        visited[i][j] = true;
+        int size = 1;
 
-        int result = 0
+        for (int[] offset : NEIGHBOURS) {
+            int ni = i + offset[0];
+            int nj = j + offset[1];
 
-        result += checkLocation(i - 1, j, current, input, basin)
-        result += checkLocation(i, j - 1, current, input, basin)
-        result += checkLocation(i + 1, j, current, input, basin)
-        result += checkLocation(i, j + 1, current, input, basin)
-
-        result + 1
-    }
-
-    static int checkLocation(int i, int j, int current, int[][] input, def basin) {
-        if (i >= 0 && j >= 0 && i < input.length && j < input[i].length
-                && input[i][j] < 9
-                && !basin.contains([i, j])
-                && current < input[i][j]) {
-            
-            return findBasinSize(i, j, input, basin)
+            if (inside(input, ni, nj)
+                    && !visited[ni][nj]
+                    && input[ni][nj] < MAX_HEIGHT
+                    && input[ni][nj] > input[i][j]) {
+                size += basinSize(input, ni, nj, visited);
+            }
         }
 
-        return 0
+        return size;
+    }
+
+    private static boolean inside(int[][] input, int i, int j) {
+        return i >= 0 && j >= 0 && i < input.length && j < input[i].length;
     }
 }

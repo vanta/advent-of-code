@@ -1,159 +1,75 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day12 {
-    static List<Connection> parse(String input) {
-        input.split('\n')
-                .collect { it.split('-') }
-                .collect { new Connection(from: new Cave(name: it[0]), to: new Cave(name: it[1])) }
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+public class Day12 {
+    private static final String START = "start";
+    private static final String END = "end";
+
+    public static List<Connection> parse(String input) {
+        return input.lines()
+                .map(line -> line.trim().split("-"))
+                .map(parts -> new Connection(parts[0], parts[1]))
+                .toList();
     }
 
-    static int solve(List<Connection> input) {
-        def caves = buildCavesGraph(input)
-        def start = caves.find { (it.name == 'start') }
-        def end = caves.find { (it.name == 'end') }
-
-        def paths = []
-        findPath(start, end, new Path(), paths)
-        paths.each {
-            println it
-        }
-
-        paths.size()
+    public static int solve(List<Connection> input) {
+        return countPaths(buildGraph(input), START, new HashSet<>(), false);
     }
 
-    static long solve2(List<Connection> input) {
-        def caves = buildCavesGraph(input)
-        def start = caves.find { (it.name == 'start') }
-        def end = caves.find { (it.name == 'end') }
-
-        def paths = []
-        findPath(start, end, new Path2(), paths)
-        paths.each {
-            println it
-        }
-        paths.size()
+    public static long solve2(List<Connection> input) {
+        return countPaths(buildGraph(input), START, new HashSet<>(), true);
     }
 
-    static Set<Cave> buildCavesGraph(List<Connection> connections) {
-        def caves = [] as Set<Cave>
-        connections.each { connection ->
-            if (!caves.contains(connection.from)) {
-                caves << connection.from
-            }
-            if (!caves.contains(connection.to)) {
-                caves << connection.to
-            }
+    private static Map<String, List<String>> buildGraph(List<Connection> connections) {
+        Map<String, List<String>> graph = new HashMap<>();
 
-            def from = caves.find { it.name == connection.from.name }
-            def to = caves.find { it.name == connection.to.name }
-
-            from.neighbours << to
-            to.neighbours << from
+        for (Connection connection : connections) {
+            graph.computeIfAbsent(connection.from(), _ -> new ArrayList<>()).add(connection.to());
+            graph.computeIfAbsent(connection.to(), _ -> new ArrayList<>()).add(connection.from());
         }
-        caves
+
+        return graph;
     }
 
-    static void findPath(Cave current, Cave end, Path parentPath, def alreadyFound) {
-        def currentPath = parentPath.add(current)
-
-        if (current == end) {
-            alreadyFound << currentPath
-            return
+    // Small caves on the current path are in visitedSmall; one of them may be entered again while canRevisit is true
+    private static int countPaths(Map<String, List<String>> graph, String cave, Set<String> visitedSmall, boolean canRevisit) {
+        if (cave.equals(END)) {
+            return 1;
         }
 
-        current.neighbours
-                .findAll { currentPath.canVisit(it) }
-                .each {
-                    findPath(it, end, currentPath, alreadyFound)
-                }
-    }
+        boolean small = isSmall(cave);
+        boolean added = small && visitedSmall.add(cave);
+        int paths = 0;
 
-    static class Connection {
-        Cave from
-        Cave to
-
-        @Override
-        String toString() {
-            "$from-$to"
-        }
-    }
-
-    static class Cave {
-        String name
-        Set<Cave> neighbours = [] as Set<Cave>
-
-        boolean isSmall() {
-            name.toLowerCase() == name
-        }
-
-        boolean isStart() {
-            name == 'start'
-        }
-
-        @Override
-        String toString() {
-            "$name"
-        }
-
-        @Override
-        boolean equals(final Object obj) {
-            name == ((Cave) obj).name
-        }
-
-        @Override
-        int hashCode() {
-            name.hashCode()
-        }
-    }
-
-    static class Path {
-        List<Cave> path = []
-
-        boolean canVisit(Cave c) {
-            !c.isSmall() || !path.contains(c)
-        }
-
-        Path add(Cave c) {
-            new Path(path: path + [c])
-        }
-
-        @Override
-        String toString() {
-            path.toString()
-        }
-    }
-
-    static class Path2 extends Path {
-        final boolean smallCaveVisitedTwice
-
-        Path2(List<Cave> path = []) {
-            this.path = path
-            smallCaveVisitedTwice = !this.path
-                    .findAll { it.isSmall() }
-                    .groupBy { it.name }
-                    .findAll { it.value.size() > 1 }
-                    .isEmpty()
-        }
-
-        Path2 add(Cave c) {
-            new Path2(path + [c])
-        }
-
-        @Override
-        boolean canVisit(Cave c) {
-            if (c.isStart()) {
-                return false
+        for (String next : graph.get(cave)) {
+            if (next.equals(START)) {
+                continue;
             }
 
-            if (!c.isSmall()) {
-                return true
+            if (!visitedSmall.contains(next)) {
+                paths += countPaths(graph, next, visitedSmall, canRevisit);
+            } else if (canRevisit) {
+                paths += countPaths(graph, next, visitedSmall, false);
             }
-
-            if (!path.contains(c)) {
-                return true
-            }
-
-            return !smallCaveVisitedTwice
         }
+
+        if (added) {
+            visitedSmall.remove(cave);
+        }
+
+        return paths;
+    }
+
+    private static boolean isSmall(String cave) {
+        return cave.equals(cave.toLowerCase());
+    }
+
+    public record Connection(String from, String to) {
     }
 }

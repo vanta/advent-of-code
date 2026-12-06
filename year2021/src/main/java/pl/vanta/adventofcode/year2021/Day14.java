@@ -1,95 +1,69 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day14 {
-    static Input parse(String input) {
-        def lines = input.readLines()
+import java.util.HashMap;
+import java.util.List;
+import java.util.LongSummaryStatistics;
+import java.util.Map;
 
-        def rules = lines
-                .drop(2)
-                .collectEntries { [it[0..1], it[6]] }
+public class Day14 {
+    public static Input parse(String input) {
+        List<String> lines = input.lines().map(String::trim).toList();
+        Map<String, Character> rules = new HashMap<>();
 
-        new Input(lines[0], rules)
-    }
-
-    static long solve(Input input) {
-        (1..10).each {
-            input.apply()
+        // "CH -> B"
+        for (String line : lines.subList(2, lines.size())) {
+            rules.put(line.substring(0, 2), line.charAt(6));
         }
 
-        calculateFrequencyDiff(input)
+        return new Input(lines.getFirst(), rules);
     }
 
-    static long solve2(Input input) {
-        (1..40).each {
-            input.apply()
-        }
-
-        calculateFrequencyDiff(input)
+    public static long solve(Input input) {
+        return frequencyDiff(input, 10);
     }
 
-    private static long calculateFrequencyDiff(Input input) {
-        LinkedHashMap sortedMap = input.frequency.sort { a, b -> a.value <=> b.value }
-
-        def first = sortedMap.values().first()
-        def last = sortedMap.values().last()
-
-        last - first
+    public static long solve2(Input input) {
+        return frequencyDiff(input, 40);
     }
 
-    static class Input {
-        String polymer
-        Map<String, Long> pairs
-        Map<String, String> injections
-        Map<String, Long> frequency
+    // Tracks counts of adjacent pairs and of elements; the polymer itself grows too fast to build
+    private static long frequencyDiff(Input input, int steps) {
+        String template = input.template();
+        Map<String, Long> pairs = new HashMap<>();
+        Map<Character, Long> elements = new HashMap<>();
 
-        Input(String polymer, Map<String, String> injections) {
-            this.polymer = polymer
-            this.injections = injections
-            this.pairs = buildPairs()
-            this.frequency = buildFrequency()
-        }
-
-        private Map<String, Long> buildPairs() {
-            Map<String, Long> result = [:]
-
-            for (int i = 0; i < polymer.chars.length - 1; i++) {
-                def pair = polymer[i] + polymer[i + 1]
-                long count = result.getOrDefault(pair, 0L)
-
-                result.put(pair, count + 1)
+        for (int i = 0; i < template.length(); i++) {
+            elements.merge(template.charAt(i), 1L, Long::sum);
+            if (i + 1 < template.length()) {
+                pairs.merge(template.substring(i, i + 2), 1L, Long::sum);
             }
-
-            result
         }
 
-        void apply() {
-            Map<String, Long> newPairs = [:]
+        for (int step = 0; step < steps; step++) {
+            Map<String, Long> newPairs = new HashMap<>();
 
-            pairs.each { entry ->
-                def toInject = injections.get(entry.key)
+            pairs.forEach((pair, count) -> {
+                Character inserted = input.rules().get(pair);
 
-                if (toInject) {
-                    def newPair1 = entry.key[0] + toInject
-                    def newPair2 = toInject + entry.key[1]
-
-                    frequency.merge(toInject, entry.value, { v1, v2 -> v1 + v2 })
-
-                    newPairs.merge(newPair1, entry.value, { v1, v2 -> v1 + v2 })
-                    newPairs.merge(newPair2, entry.value, { v1, v2 -> v1 + v2 })
+                if (inserted == null) {
+                    newPairs.merge(pair, count, Long::sum);
                 } else {
-                    newPairs.merge(entry.key, entry.value, { v1, v2 -> v1 + v2 })
+                    elements.merge(inserted, count, Long::sum);
+                    newPairs.merge("" + pair.charAt(0) + inserted, count, Long::sum);
+                    newPairs.merge("" + inserted + pair.charAt(1), count, Long::sum);
                 }
-            }
+            });
 
-            pairs = newPairs
+            pairs = newPairs;
         }
 
-        Map<String, Long> buildFrequency() {
-            def result = [:]
-            polymer.chars.each {
-                result.merge(it as String, 1, { v1, v2 -> v1 + v2 })
-            }
-            result
-        }
+        LongSummaryStatistics stats = elements.values().stream()
+                .mapToLong(Long::longValue)
+                .summaryStatistics();
+
+        return stats.getMax() - stats.getMin();
+    }
+
+    public record Input(String template, Map<String, Character> rules) {
     }
 }

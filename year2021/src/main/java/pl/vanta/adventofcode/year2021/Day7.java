@@ -1,55 +1,37 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.IntUnaryOperator;
+import java.util.stream.IntStream;
 
-import static java.lang.Integer.MAX_VALUE
-import static java.lang.Math.abs
+import static java.lang.Math.abs;
 
-class Day7 {
-
-    static List<Integer> parse(String input) {
-        input.split(',').collect { it as int }
+public class Day7 {
+    public static List<Integer> parse(String input) {
+        return Arrays.stream(input.trim().split(","))
+                .map(String::trim)
+                .map(Integer::parseInt)
+                .toList();
     }
 
-    static int solve(List<Integer> positions) {
-        calculatePositions(positions) { int a, int b -> sumFuel(a, b) }
+    public static int solve(List<Integer> positions) {
+        return (int) minimalFuel(positions, distance -> distance);
     }
 
-    static long solve2(List<Integer> positions) {
-        calculatePositions(positions) { int a, int b -> sumFuel2(a, b) }
+    public static long solve2(List<Integer> positions) {
+        return minimalFuel(positions, distance -> distance * (distance + 1) / 2);
     }
 
-    private static int calculatePositions(List<Integer> positions, Closure<Integer> cl) {
-        println "Input size=${positions.size()}"
+    private static long minimalFuel(List<Integer> positions, IntUnaryOperator fuelForDistance) {
+        int max = Collections.max(positions);
 
-        def max = positions.max()
-        def minFuel = MAX_VALUE
-
-        for (int position = 0; position <= max; position++) {
-            def fuel = checkPosition(position, positions, cl)
-
-            if (fuel < minFuel) {
-                minFuel = fuel
-            }
-        }
-
-        minFuel
+        return IntStream.rangeClosed(0, max)
+                .mapToLong(target -> positions.stream()
+                        .mapToLong(position -> fuelForDistance.applyAsInt(abs(position - target)))
+                        .sum())
+                .min()
+                .orElseThrow();
     }
-
-    static int checkPosition(int position, List<Integer> positions, Closure<Integer> distanceFunction) {
-        int fuel = 0
-        for (int number : positions) {
-            fuel += distanceFunction.call(position, number)
-        }
-        fuel
-    }
-
-    private static int sumFuel(int a, int b) {
-        abs(a - b)
-    }
-
-    private static int sumFuel2(int a, int b) {
-        int n = abs(a - b)
-        n * (n + 1) / 2
-    }
-
 }

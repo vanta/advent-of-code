@@ -1,8 +1,11 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day3Parser {
-    static List<String> parse(String input) {
-        input
-                .split("\n")
+import java.util.List;
+
+public class Day3Parser {
+    public static List<String> parse(String input) {
+        return input.lines()
+                .map(String::trim)
+                .toList();
     }
 }

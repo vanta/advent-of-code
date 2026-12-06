@@ -1,83 +1,75 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day10 {
-    static final OPENING = ['{', '[', '(', '<'] as Set
-    static final PAIRS = ['}': '{', ']': '[', ')': '(', '>': '<']
-    static final PAIRS2 = ['{': '}', '[': ']', '(': ')', '<': '>']
-    static final POINTS = [')': 3, ']': 57, '}': 1197, '>': 25137]
-    static final POINTS2 = [')': 1, ']': 2, '}': 3, '>': 4]
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.Map;
+import java.util.Optional;
 
-    static String[] parse(String input) {
-        input.split('\n')
+public class Day10 {
+    private static final Map<Character, Character> CLOSING = Map.of('(', ')', '[', ']', '{', '}', '<', '>');
+    private static final Map<Character, Integer> ERROR_POINTS = Map.of(')', 3, ']', 57, '}', 1197, '>', 25137);
+    private static final Map<Character, Integer> COMPLETION_POINTS = Map.of(')', 1, ']', 2, '}', 3, '>', 4);
+
+    public static String[] parse(String input) {
+        return input.lines()
+                .map(String::trim)
+                .toArray(String[]::new);
     }
 
-    static int solve(String[] input) {
-        input
-                .collect { getPoints(it) }
-                .sum()
-    }
+    public static int solve(String[] input) {
+        int result = 0;
 
-    private static int getPoints(String it) {
-        def index = getIllegalCharIndex(it)
+        for (String line : input) {
+            var check = check(line);
 
-        index >= 0 ? POINTS.get(it[index]) : 0
-    }
-
-    static long solve2(String[] input) {
-        def list = input
-                .collect { getClosingSequence(it) }
-                .findAll {it}
-                .collect { getPoints2(it) }
-                .sort()
-        
-        println("List=$list")
-        
-        list[(list.size() - 1) / 2]
-    }
-
-    static int getIllegalCharIndex(String s) {
-        def stack = []
-
-        for (int i = 0; i < s.chars.length; i++) {
-            if (OPENING.contains(s.chars[i] as String)) {
-                stack.push(s.chars[i])
-            } else {
-                def expectedOpening = PAIRS.get(s.chars[i] as String)
-                def top = stack.pop()
-
-                if (top != expectedOpening) {
-                    return i
-                }
+            if (check.illegal().isPresent()) {
+                result += ERROR_POINTS.get(check.illegal().get());
             }
         }
 
-        return -1
+        return result;
     }
 
-    static String getClosingSequence(String s) {
-        def stack = []
+    public static long solve2(String[] input) {
+        long[] scores = Arrays.stream(input)
+                .map(Day10::check)
+                .filter(check -> check.illegal().isEmpty())
+                .mapToLong(check -> completionScore(check.missing()))
+                .sorted()
+                .toArray();
 
-        for (int i = 0; i < s.chars.length; i++) {
-            if (OPENING.contains(s.chars[i] as String)) {
-                stack.push(s.chars[i])
-            } else {
-                def expectedOpening = PAIRS.get(s.chars[i] as String)
-                def top = stack.pop()
+        return scores[scores.length / 2];
+    }
 
-                if (top != expectedOpening) {
-                    return ''
-                }
+    // Finds the first illegal closing character, or the closing characters missing at the end of the line
+    private static Check check(String line) {
+        Deque<Character> expected = new ArrayDeque<>();
 
+        for (char c : line.toCharArray()) {
+            if (CLOSING.containsKey(c)) {
+                expected.push(CLOSING.get(c));
+            } else if (expected.isEmpty() || expected.pop() != c) {
+                return new Check(Optional.of(c), "");
             }
         }
 
-        stack.collect { PAIRS2.get(it.toString()) }
-                .join('')
+        var missing = new StringBuilder();
+        expected.forEach(missing::append);
+
+        return new Check(Optional.empty(), missing.toString());
     }
 
-    static long getPoints2(String s) {
-        s.chars
-                .collect{POINTS2.get(it.toString())}
-                .inject(0L) {acc, val -> acc * 5 + val}
+    private static long completionScore(String missing) {
+        long score = 0;
+
+        for (char c : missing.toCharArray()) {
+            score = score * 5 + COMPLETION_POINTS.get(c);
+        }
+
+        return score;
+    }
+
+    private record Check(Optional<Character> illegal, String missing) {
     }
 }

@@ -1,10 +1,12 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day2Parser {
-    static List<Tuple2<String, Integer>> parse(String input) {
-        input
-                .split("\n")
-                .collect { it.split(" ") }
-                .collect { new Tuple2<String, Integer>(it[0], it[1].toInteger()) }
+import java.util.List;
+
+public class Day2Parser {
+    public static List<Day2Solver.Command> parse(String input) {
+        return input.lines()
+                .map(line -> line.trim().split(" "))
+                .map(parts -> new Day2Solver.Command(parts[0], Integer.parseInt(parts[1])))
+                .toList();
     }
 }

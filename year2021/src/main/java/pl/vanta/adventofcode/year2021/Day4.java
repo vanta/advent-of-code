@@ -1,128 +1,122 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day4 {
-    static Bingo parse(String input) {
-        def lines = input.readLines()
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
-        def inputs = lines[0].split(',').collect { it as int }
-        def boards = parseBoards(lines)
+public class Day4 {
+    private static final int SIZE = 5;
 
-        new Bingo(numbers: inputs, boards: boards)
+    public static Bingo parse(String input) {
+        List<String> lines = input.lines().toList();
+
+        List<Integer> numbers = Arrays.stream(lines.getFirst().trim().split(","))
+                .map(Integer::parseInt)
+                .toList();
+
+        List<Board> boards = new ArrayList<>();
+        for (int i = 2; i + SIZE <= lines.size(); i += SIZE + 1) {
+            boards.add(Board.parse(lines.subList(i, i + SIZE)));
+        }
+
+        return new Bingo(numbers, boards);
     }
 
-    static int solve(Bingo bingo) {
-        for (def number : bingo.numbers) {
-            for (def board : bingo.boards) {
-                def winning = board.mark(number)
-
-                if (winning) {
-                    return board.calculateScore(number)
+    public static int solve(Bingo bingo) {
+        for (int number : bingo.numbers()) {
+            for (Board board : bingo.boards()) {
+                if (board.mark(number)) {
+                    return board.calculateScore(number);
                 }
             }
         }
 
-        -1
+        return -1;
     }
 
-    static int solve2(Bingo bingo) {
-        def boardsLeft = new ArrayList<>(bingo.boards)
+    public static int solve2(Bingo bingo) {
+        List<Board> boardsLeft = new ArrayList<>(bingo.boards());
 
-        for (def number : bingo.numbers) {
-            for (def board : new ArrayList<>(boardsLeft)) {
-                def winning = board.mark(number)
-
-                if (winning) {
+        for (int number : bingo.numbers()) {
+            for (Board board : List.copyOf(boardsLeft)) {
+                if (board.mark(number)) {
                     if (boardsLeft.size() == 1) {
-                        return board.calculateScore(number)
+                        return board.calculateScore(number);
                     }
-                    
-                    boardsLeft.remove(board)
+
+                    boardsLeft.remove(board);
                 }
             }
         }
 
-        -1
+        return -1;
     }
 
-    static List<Board> parseBoards(List<String> lines) {
-        def boards = new ArrayList<Board>()
+    public record Bingo(List<Integer> numbers, List<Board> boards) {
+    }
 
-        for (int i = 2; i < lines.size(); i = i + 6) {
-            boards.add(parseBoard(lines[i], lines[i + 1], lines[i + 2], lines[i + 3], lines[i + 4]))
+    public static class Board {
+        private final int[][] numbers = new int[SIZE][];
+        private final boolean[][] marked = new boolean[SIZE][SIZE];
+
+        static Board parse(List<String> lines) {
+            var board = new Board();
+
+            for (int i = 0; i < SIZE; i++) {
+                board.numbers[i] = Arrays.stream(lines.get(i).trim().split("\\s+"))
+                        .mapToInt(Integer::parseInt)
+                        .toArray();
+            }
+
+            return board;
         }
-
-        boards
-    }
-
-    static Board parseBoard(String... lines) {
-        def board = new Board()
-
-        for (int i = 0; i < lines.size(); i++) {
-            board.numbers[i] = parseLine(lines[i])
-        }
-
-        board
-    }
-
-    static int[] parseLine(String line) {
-        line.trim().split("\\s+").collect { it as int }
-    }
-
-    static class Bingo {
-        List<Board> boards
-        List<Integer> numbers
-    }
-
-    static class Board {
-        int[][] numbers = new int[5][5]
-        boolean[][] marked = new boolean[5][5]
 
         boolean mark(int number) {
-            for (int i = 0; i < 5; i++) {
-                for (int j = 0; j < 5; j++) {
+            for (int i = 0; i < SIZE; i++) {
+                for (int j = 0; j < SIZE; j++) {
                     if (numbers[i][j] == number) {
-                        marked[i][j] = true
+                        marked[i][j] = true;
                     }
                 }
             }
 
-            isWinning()
+            return isWinning();
         }
 
         boolean isWinning() {
-            for (int i = 0; i < 5; i++) {
-                if (isWinning(marked[i][0], marked[i][1], marked[i][2], marked[i][3], marked[i][4])) {
-                    return true
+            for (int i = 0; i < SIZE; i++) {
+                boolean row = true;
+                boolean column = true;
+
+                for (int j = 0; j < SIZE; j++) {
+                    row &= marked[i][j];
+                    column &= marked[j][i];
+                }
+
+                if (row || column) {
+                    return true;
                 }
             }
 
-            for (int i = 0; i < 5; i++) {
-                if (isWinning(marked[0][i], marked[1][i], marked[2][i], marked[3][i], marked[4][i])) {
-                    return true
-                }
-            }
-
-            false
-        }
-
-        static boolean isWinning(boolean[] row) {
-            row.find { !it } == null
+            return false;
         }
 
         int calculateScore(int number) {
-            number * sumUnmarkedNumbers()
+            return number * sumUnmarkedNumbers();
         }
 
         int sumUnmarkedNumbers() {
-            int sum = 0
-            for (int i = 0; i < 5; i++) {
-                for (int j = 0; j < 5; j++) {
+            int sum = 0;
+
+            for (int i = 0; i < SIZE; i++) {
+                for (int j = 0; j < SIZE; j++) {
                     if (!marked[i][j]) {
-                        sum += numbers[i][j]
+                        sum += numbers[i][j];
                     }
                 }
             }
-            sum
+
+            return sum;
         }
     }
 }

@@ -1,100 +1,80 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-import static java.lang.Integer.signum
-import static java.lang.Math.abs
-import static java.lang.Math.max
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
-class Day5 {
-    static List<Line> parse(String input) {
-        input.split("\n")
-                .collect {
-                    def numbers = it.split('->')
-                    def n1 = numbers[0].trim().split(',')
-                    def n2 = numbers[1].trim().split(',')
+import static java.lang.Integer.parseInt;
+import static java.lang.Integer.signum;
+import static java.lang.Math.abs;
+import static java.lang.Math.max;
 
-                    new Line(
-                            p1: new Point(x: n1[0] as int, y: n1[1] as int),
-                            p2: new Point(x: n2[0] as int, y: n2[1] as int)
-                    )
-                }
+public class Day5 {
+    private static final int SIZE = 1000;
+
+    public static List<Line> parse(String input) {
+        return input.lines()
+                .map(line -> line.split("->"))
+                .map(points -> new Line(Point.parse(points[0]), Point.parse(points[1])))
+                .toList();
     }
 
-    static int solve(List<Line> lines) {
-        int size = 1000
-        int[][] marked = new int[size][size]
-
-        lines
-                .findAll { it.isHorizontalOrVertica() }
-                .each {
-                    markLine(it, marked)
-                }
-
-        countIntersections(size, marked)
+    public static int solve(List<Line> lines) {
+        return countIntersections(lines, Line::isHorizontalOrVertical);
     }
 
-    static int solve2(List<Line> lines) {
-        int size = 1000
-        int[][] marked = new int[size][size]
-
-        lines
-                .findAll { it.isHorizontalOrVertica() || it.isDiagonal() }
-                .each {
-                    markLine(it, marked)
-                }
-
-        countIntersections(size, marked)
+    public static int solve2(List<Line> lines) {
+        return countIntersections(lines, line -> line.isHorizontalOrVertical() || line.isDiagonal());
     }
 
-    static void markLine(Line line, int[][] marked) {
-        def points = line.getPoints()
+    private static int countIntersections(List<Line> lines, Predicate<Line> filter) {
+        int[][] marked = new int[SIZE][SIZE];
 
-        points.each {
-            marked[it.x][it.y]++
-        }
-    }
+        lines.stream()
+                .filter(filter)
+                .flatMap(Line::points)
+                .forEach(point -> marked[point.x()][point.y()]++);
 
-    private static int countIntersections(int size, int[][] marked) {
-        int result = 0
-        for (int i = 0; i < size; i++) {
-            for (int j = 0; j < size; j++) {
-                if (marked[i][j] > 1) {
-                    result++
+        int result = 0;
+        for (int[] row : marked) {
+            for (int count : row) {
+                if (count > 1) {
+                    result++;
                 }
             }
         }
-        result
+
+        return result;
     }
 
-    static class Line {
-        Point p1, p2
-
-        boolean isHorizontalOrVertica() {
-            (p1.y == p2.y) || (p1.x == p2.x)
+    public record Line(Point p1, Point p2) {
+        boolean isHorizontalOrVertical() {
+            return p1.y() == p2.y() || p1.x() == p2.x();
         }
 
         boolean isDiagonal() {
-            (p1.x - p1.y == p2.x - p2.y) || (p1.x + p1.y == p2.x + p2.y)
+            return p1.x() - p1.y() == p2.x() - p2.y() || p1.x() + p1.y() == p2.x() + p2.y();
         }
 
         int length() {
-            max(abs(p1.x - p2.x), abs(p1.y - p2.y))
+            return max(abs(p1.x() - p2.x()), abs(p1.y() - p2.y()));
         }
 
-        List<Point> getPoints() {
-            def points = new ArrayList<Point>()
+        Stream<Point> points() {
+            int dx = signum(p2.x() - p1.x());
+            int dy = signum(p2.y() - p1.y());
 
-            for (int i = 0; i <= length(); i++) {
-                points << new Point(
-                        x: p1.x + (i * signum(p2.x - p1.x)),
-                        y: p1.y + (i * signum(p2.y - p1.y))
-                )
-            }
-
-            points
+            return IntStream.rangeClosed(0, length())
+                    .mapToObj(i -> new Point(p1.x() + i * dx, p1.y() + i * dy));
         }
     }
 
-    static class Point {
-        int x, y
+    public record Point(int x, int y) {
+        static Point parse(String s) {
+            String[] parts = s.trim().split(",");
+
+            return new Point(parseInt(parts[0]), parseInt(parts[1]));
+        }
     }
 }

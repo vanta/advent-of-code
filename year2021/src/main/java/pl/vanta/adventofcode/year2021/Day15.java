@@ -1,106 +1,79 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
+import java.util.Arrays;
+import java.util.PriorityQueue;
 
-import static java.lang.Integer.MAX_VALUE
+import static java.util.Comparator.comparingInt;
 
-class Day15 {
-    static int[][] parse(String input) {
-        input.split('\n')
-                .collect { it.split('').collect { it as int }.toArray() }
-                .toArray()
+public class Day15 {
+    private static final int TILES = 5;
+    private static final int MAX_RISK = 9;
+    private static final int[][] NEIGHBOURS = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+
+    public static int[][] parse(String input) {
+        return input.lines()
+                .map(line -> line.trim().chars().map(c -> c - '0').toArray())
+                .toArray(int[][]::new);
     }
 
-    static long solve(int[][] input) {
-        Map<Tuple2, Vertex> mapping = buildMapping(input)
-        PriorityQueue<Vertex> queue = new PriorityQueue<Vertex>(mapping.size(), { a, b -> a.distance <=> b.distance })
-        queue.addAll(mapping.values())
+    // Dijkstra from the top left to the bottom right corner; entering a cell costs its risk
+    public static long solve(int[][] input) {
+        int rows = input.length;
+        int columns = input[0].length;
+        int[][] distance = new int[rows][columns];
+        for (int[] row : distance) {
+            Arrays.fill(row, Integer.MAX_VALUE);
+        }
 
-        calculateDistances(queue, mapping)
+        // Entries are {distance, row, column}; outdated entries are skipped when polled
+        PriorityQueue<int[]> queue = new PriorityQueue<>(comparingInt(entry -> entry[0]));
+        distance[0][0] = 0;
+        queue.add(new int[]{0, 0, 0});
 
-        def end = mapping.get(new Tuple2(input.length - 1, input.length - 1))
-        end.distance
-    }
-
-    private static void calculateDistances(PriorityQueue<Vertex> queue, Map<Tuple2, Vertex> mapping) {
         while (!queue.isEmpty()) {
-            def vertex = queue.remove()
+            int[] current = queue.poll();
+            int i = current[1];
+            int j = current[2];
 
-            for (def neighbour : getNeighbours(mapping, vertex)) {
-                if (queue.contains(neighbour)) {
-                    def dist = vertex.distance + neighbour.value
-                    if (neighbour.distance > dist) {
-                        neighbour.distance = dist
-                        queue.remove(neighbour)
-                        queue.add(neighbour)
-                    }
-                }
+            if (current[0] > distance[i][j]) {
+                continue;
             }
-        }
-    }
 
-    static List<Vertex> getNeighbours(Map<Tuple2, Vertex> mapping, Vertex vertex) {
-        [
-                mapping.get(new Tuple2(vertex.x - 1, vertex.y)),
-                mapping.get(new Tuple2(vertex.x + 1, vertex.y)),
-                mapping.get(new Tuple2(vertex.x, vertex.y - 1)),
-                mapping.get(new Tuple2(vertex.x, vertex.y + 1)),
-        ].findAll {
-            it != null
-        }
-    }
+            for (int[] offset : NEIGHBOURS) {
+                int ni = i + offset[0];
+                int nj = j + offset[1];
 
-    static Map<Tuple2, Vertex> buildMapping(int[][] input) {
-        Map<Tuple2, Vertex> mapping = [:]
+                if (ni >= 0 && nj >= 0 && ni < rows && nj < columns) {
+                    int candidate = distance[i][j] + input[ni][nj];
 
-        for (int i = 0; i < input.length; i++) {
-            for (int j = 0; j < input.length; j++) {
-                mapping.put(new Tuple2(i, j), new Vertex(x: i, y: j, value: input[i][j]))
-            }
-        }
-
-        mapping.get(new Tuple2(0, 0)).distance = 0
-
-        mapping
-    }
-
-    static long solve2(int[][] input) {
-        int[][] newInput = buildNewInput(input)
-
-        solve(newInput)
-    }
-
-    static int[][] buildNewInput(int[][] input) {
-        def size = input.length
-        def result = new int[size * 5][size * 5]
-
-        for (int i = 0; i < size; i++) {
-            for (int j = 0; j < size; j++) {
-                result[i][j] = input[i][j]
-
-                for (int x = 0; x < 5; x++) {
-                    for (int y = 0; y < 5; y++) {
-                        result[i + size * x][j + size * y] = aaa(input[i][j], x, y)
+                    if (candidate < distance[ni][nj]) {
+                        distance[ni][nj] = candidate;
+                        queue.add(new int[]{candidate, ni, nj});
                     }
                 }
             }
         }
 
-        result
+        return distance[rows - 1][columns - 1];
     }
 
-    private static int aaa(int value, int x, int y) {
-        def newValue = value + x + y
-        newValue < 10 ? newValue : (newValue - 9)
+    public static long solve2(int[][] input) {
+        return solve(expand(input));
     }
 
-    static class Vertex {
-        int x, y
-        int value
-        int distance = MAX_VALUE
+    // Repeats the map 5 times in both directions; each tile adds 1 to the risk, wrapping from 9 back to 1
+    static int[][] expand(int[][] input) {
+        int rows = input.length;
+        int columns = input[0].length;
+        int[][] result = new int[rows * TILES][columns * TILES];
 
-        @Override
-        String toString() {
-            "$x,$y ($distance)"
+        for (int i = 0; i < result.length; i++) {
+            for (int j = 0; j < result[i].length; j++) {
+                int risk = input[i % rows][j % columns] + i / rows + j / columns;
+                result[i][j] = (risk - 1) % MAX_RISK + 1;
+            }
         }
+
+        return result;
     }
 }

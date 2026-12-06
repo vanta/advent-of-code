@@ -1,351 +1,328 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-import groovy.json.JsonSlurper
+import java.util.ArrayList;
+import java.util.List;
 
+public class Day18 {
+    private static final int LEFT = 0;
+    private static final int RIGHT = 1;
+    // Pairs nested inside this many pairs explode
+    private static final int EXPLODE_DEPTH = 4;
+    private static final int SPLIT_THRESHOLD = 10;
 
-class Day18 {
-    private static int LEFT = 0
-    private static int RIGHT = 1
-
-    static List<String> parse(String input) {
-        input.split('\n')
+    public static List<String> parse(String input) {
+        return input.lines()
+                .map(String::trim)
+                .toList();
     }
 
-    static long solve(List<String> input) {
-        Node result = addAndReduceAll(input)
-
-        result.getMagnitude()
+    public static long solve(List<String> input) {
+        return addAndReduceAll(input).getMagnitude();
     }
 
-    static Node addAndReduceAll(List<String> input) {
-        input
-                .collect { parseNumber(it) }
-                .inject { a, b -> addAndReduce(a, b) }
+    public static Node addAndReduceAll(List<String> input) {
+        return input.stream()
+                .map(Day18::parseNumber)
+                .reduce(Day18::addAndReduce)
+                .orElseThrow();
     }
 
-    static long solve2(List<String> input) {
-        println("input: ${input.size()}")
+    // Largest magnitude of the sum of two different numbers, in either order
+    public static long solve2(List<String> input) {
+        long max = 0;
 
-        def pairs = generatePairs(input)
-
-        println("Pairs: ${pairs.size()}")
-
-        def result = pairs
-                .collect { [parseNumber(it[0]), parseNumber(it[1])] }
-                .collect { addAndReduce(it[0], it[1]) }
-                .collectEntries() { Node it -> [it.toString(), it.getMagnitude()] }
-                .sort { it.value }
-
-        result.values().last()
-    }
-
-    static Node parseNumber(String input) {
-        def list = new JsonSlurper().parseText(input) as List
-
-        Node.fromList(list)
-    }
-
-    static Node addAndReduce(Node n1, Node n2) {
-        def result = Node.add(n1, n2)
-
-        def reduced = result.reduce()
-
-        result
-    }
-
-    static boolean explode(List list) {
-        explode(list, 0, null) != null
-    }
-
-    static List explode(List list, int level, List parent) {
-        if (level == 4) {
-            return list
-        }
-
-        def l = list[LEFT]
-        def r = list[RIGHT]
-
-        if (l instanceof List) {
-            def exploded = explode(l as List, level + 1, list)
-
-            if (exploded) {
-                list[LEFT] = 0
-
-                increase(list, exploded[LEFT], LEFT)
-                increase(list, exploded[RIGHT], RIGHT)
-            }
-
-            return exploded
-        }
-
-        if (r instanceof List) {
-            def exploded = explode(r as List, level + 1, parent)
-
-            if (exploded) {
-                list[RIGHT] = 0
-
-                increase(list, exploded[LEFT], LEFT)
-                increase(list, exploded[RIGHT], RIGHT)
-            }
-
-            return exploded
-        }
-
-        return null
-    }
-
-    static List splitNumber(int number) {
-        def a = (number / 2) as int
-        def b = number - a
-
-        [b as int, a as int]
-    }
-
-    static List<List<String>> generatePairs(List<String> strings) {
-        def result = []
-        for (String s1 : strings) {
-            for (String s2 : strings) {
-                if (s1 != s2) {
-                    result << [s1, s2]
-                    result << [s2, s1]
+        for (String s1 : input) {
+            for (String s2 : input) {
+                if (!s1.equals(s2)) {
+                    max = Math.max(max, addAndReduce(parseNumber(s1), parseNumber(s2)).getMagnitude());
                 }
             }
         }
-        result
+
+        return max;
     }
 
-    static class Node {
-        protected Node parent
-        Node left
-        Node right
+    public static Node parseNumber(String input) {
+        return Node.fromList((List<?>) new NumberParser(input).read());
+    }
 
-        Node(left, right) {
-            this.left = left
-            this.right = right
+    public static Node addAndReduce(Node n1, Node n2) {
+        var result = Node.add(n1, n2);
+        result.reduce();
+
+        return result;
+    }
+
+    // Halves an odd number with the larger half first
+    public static List<Integer> splitNumber(int number) {
+        int smaller = number / 2;
+
+        return List.of(number - smaller, smaller);
+    }
+
+    public static class Node {
+        private Node parent;
+        private Node left;
+        private Node right;
+
+        public Node(Node left, Node right) {
+            this.left = left;
+            this.right = right;
         }
 
-        Node(left, right, parent) {
-            this.left = left
-            this.right = right
-            this.parent = parent
+        public Node(Node left, Node right, Node parent) {
+            this(left, right);
+            this.parent = parent;
         }
 
-        void attachParentsToChildren() {
-            this.left.parent = this
-            this.right.parent = this
+        // Builds a tree from nested two-element lists of Integers
+        public static Node fromList(List<?> list) {
+            var node = new Node(fromElement(list.get(LEFT)), fromElement(list.get(RIGHT)));
+            node.left.parent = node;
+            node.right.parent = node;
+
+            return node;
         }
 
-        static Node fromList(List list) {
-            def left = list[LEFT] instanceof Integer ? new NodeValue(list[LEFT] as int) : fromList(list[LEFT])
-            def right = list[RIGHT] instanceof Integer ? new NodeValue(list[RIGHT] as int) : fromList(list[RIGHT])
-
-            def node = new Node(left, right)
-            node.attachParentsToChildren()
-            node
+        private static Node fromElement(Object element) {
+            return element instanceof Integer value
+                    ? new NodeValue(value)
+                    : fromList((List<?>) element);
         }
 
-        static add(Node n1, Node n2) {
-            def node = new Node(n1, n2)
+        public static Node add(Node n1, Node n2) {
+            var node = new Node(n1, n2);
+            n1.parent = node;
+            n2.parent = node;
 
-            n1.parent = node
-            n2.parent = node
-
-            node
+            return node;
         }
 
-        boolean reduce() {
-            def reduced = true
-            while (reduced) {
-                reduced = explode() || split()
+        public Node getParent() {
+            return parent;
+        }
+
+        public Node getLeft() {
+            return left;
+        }
+
+        public Node getRight() {
+            return right;
+        }
+
+        // Explodes or splits, one action at a time, while any applies
+        public void reduce() {
+            while (explode() || split()) {
+                // keep reducing
             }
-            reduced
         }
 
-        int getMagnitude() {
-            3 * left.getMagnitude() + 2 * right.getMagnitude()
+        public int getMagnitude() {
+            return 3 * left.getMagnitude() + 2 * right.getMagnitude();
         }
 
-        boolean explode(int level = 0) {
-            if (level < 3) {
-                return left.explode(level + 1) || right.explode(level + 1)
+        // Explodes the leftmost pair nested too deep; returns whether one exploded
+        public boolean explode() {
+            return explode(0);
+        }
+
+        boolean explode(int level) {
+            if (level < EXPLODE_DEPTH - 1) {
+                return left.explode(level + 1) || right.explode(level + 1);
             }
 
-            checkExplode()
+            return checkExplode();
         }
 
         boolean checkExplode() {
-            return checkExplodeLeft() || checkExplodeRight()
-        }
-
-        private boolean checkExplodeLeft() {
             if (left.canExplode()) {
-                addExplodedToLeft(left.left.value, left)
-                addExplodedToRight(left.right.value, left)
-                left = new NodeValue(0, this)
-                return true
-            } else {
-                return left.checkExplode()
+                explodeChild(left);
+                left = new NodeValue(0, this);
+                return true;
             }
-        }
-
-        private boolean checkExplodeRight() {
+            if (left.checkExplode()) {
+                return true;
+            }
             if (right.canExplode()) {
-                addExplodedToLeft(right.left.value, right)
-                addExplodedToRight(right.right.value, right)
-                right = new NodeValue(0, this)
+                explodeChild(right);
+                right = new NodeValue(0, this);
+                return true;
+            }
 
-                return true
-            } else {
-                return right.checkExplode()
+            return right.checkExplode();
+        }
+
+        // Adds the exploding pair's values to the nearest regular numbers on each side
+        private static void explodeChild(Node pair) {
+            int leftValue = ((NodeValue) pair.left).value;
+            int rightValue = ((NodeValue) pair.right).value;
+
+            var leftNeighbour = pair.findLeftNeighbour();
+            if (leftNeighbour != null) {
+                leftNeighbour.addToRightmost(leftValue);
+            }
+
+            var rightNeighbour = pair.findRightNeighbour();
+            if (rightNeighbour != null) {
+                rightNeighbour.addToLeftmost(rightValue);
             }
         }
 
-        def addExplodedToLeft(int value, Node exploded) {
-            def node = exploded.findLeftNeighbour()
-            if (node) {
-                node.addRight(value)
-            }
+        void addToLeftmost(int value) {
+            left.addToLeftmost(value);
         }
 
-        def addExplodedToRight(int value, Node exploded) {
-            def node = exploded.findRightNeighbour()
-            if (node) {
-                node.addLeft(value)
-            }
-        }
-
-        def addLeft(int value) {
-            if (this instanceof NodeValue) {
-                this.add(value)
-            } else {
-                left.addLeft(value)
-            }
-        }
-
-        def addRight(int value) {
-            if (this instanceof NodeValue) {
-                this.add(value)
-            } else {
-                right.addRight(value)
-            }
+        void addToRightmost(int value) {
+            right.addToRightmost(value);
         }
 
         Node findLeftNeighbour() {
-            if (parent && parent.left != this) {
-                return parent.left
+            if (parent == null) {
+                return null;
             }
 
-            return parent?.findLeftNeighbour()
+            return parent.left != this ? parent.left : parent.findLeftNeighbour();
         }
 
         Node findRightNeighbour() {
-            if (parent && parent.right != this) {
-                return parent.right
+            if (parent == null) {
+                return null;
             }
 
-            return parent?.findRightNeighbour()
+            return parent.right != this ? parent.right : parent.findRightNeighbour();
         }
 
         boolean canExplode() {
-            left instanceof NodeValue && right instanceof NodeValue
+            return left instanceof NodeValue && right instanceof NodeValue;
         }
 
-        boolean split() {
-            splitLeft() || splitRight()
-        }
-
-        boolean splitLeft() {
-            if (left instanceof NodeValue) {
-                def values = left.getSplitValues()
-                if (!values.isEmpty()) {
-                    left = new Node(new NodeValue(values[LEFT]), new NodeValue(values[RIGHT]), this)
-                }
-
-                return !values.isEmpty()
+        // Splits the leftmost regular number of 10 or more; returns whether one was split
+        public boolean split() {
+            if (left instanceof NodeValue value && value.value >= SPLIT_THRESHOLD) {
+                left = value.splitInto(this);
+                return true;
+            }
+            if (left.split()) {
+                return true;
+            }
+            if (right instanceof NodeValue value && value.value >= SPLIT_THRESHOLD) {
+                right = value.splitInto(this);
+                return true;
             }
 
-            return left.split()
+            return right.split();
         }
 
-        boolean splitRight() {
-            if (right instanceof NodeValue) {
-                def values = right.getSplitValues()
-                if (!values.isEmpty()) {
-                    right = new Node(new NodeValue(values[LEFT]), new NodeValue(values[RIGHT]), this)
-                }
-
-                return !values.isEmpty()
-            }
-
-            return right.split()
-        }
-
-        def toList() {
-            [left.toList(), right.toList()]
+        public Object toList() {
+            return List.of(left.toList(), right.toList());
         }
 
         @Override
-        String toString() {
-            "[${left.toString()},${right.toString()}]"
+        public String toString() {
+            return "[" + left + "," + right + "]";
         }
     }
 
-    static class NodeValue extends Node {
-        int value
+    public static class NodeValue extends Node {
+        private int value;
 
-        NodeValue(int value) {
-            super(null, null)
-
-            this.value = value
+        public NodeValue(int value) {
+            super(null, null);
+            this.value = value;
         }
 
-        NodeValue(int value, Node parent) {
-            super(null, null, parent)
-
-            this.value = value
+        public NodeValue(int value, Node parent) {
+            super(null, null, parent);
+            this.value = value;
         }
 
-        @Override
-        String toString() {
-            String.valueOf(value)
+        public int getValue() {
+            return value;
         }
 
-        List getSplitValues() {
-            if (value >= 10) {
-                def a = (value / 2) as int
-                def b = value - a
+        // A pair of the halves, rounding down on the left
+        Node splitInto(Node parent) {
+            int half = value / 2;
+            var pair = new Node(new NodeValue(half), new NodeValue(value - half), parent);
+            pair.left.parent = pair;
+            pair.right.parent = pair;
 
-                return [a, b]
-            }
-            return []
+            return pair;
         }
 
         @Override
-        boolean split() {
-            false
+        boolean explode(int level) {
+            return false;
         }
 
+        @Override
         boolean checkExplode() {
-            false
-        }
-
-        boolean explode(int i) {
-            false
+            return false;
         }
 
         @Override
-        def toList() {
-            value
-        }
-
-        boolean add(int value) {
-            this.value += value
-            true
+        boolean canExplode() {
+            return false;
         }
 
         @Override
-        int getMagnitude() {
-            value
+        public boolean split() {
+            return false;
+        }
+
+        @Override
+        void addToLeftmost(int value) {
+            this.value += value;
+        }
+
+        @Override
+        void addToRightmost(int value) {
+            this.value += value;
+        }
+
+        @Override
+        public int getMagnitude() {
+            return value;
+        }
+
+        @Override
+        public Object toList() {
+            return value;
+        }
+
+        @Override
+        public String toString() {
+            return String.valueOf(value);
+        }
+    }
+
+    // Reads a snailfish number such as [[1,2],3] into nested lists of Integers
+    private static class NumberParser {
+        private final String input;
+        private int position;
+
+        NumberParser(String input) {
+            this.input = input;
+        }
+
+        Object read() {
+            if (input.charAt(position) == '[') {
+                position++;
+                List<Object> pair = new ArrayList<>();
+                pair.add(read());
+                position++; // ','
+                pair.add(read());
+                position++; // ']'
+
+                return pair;
+            }
+
+            int start = position;
+            while (Character.isDigit(input.charAt(position))) {
+                position++;
+            }
+
+            return Integer.parseInt(input.substring(start, position));
         }
     }
 }

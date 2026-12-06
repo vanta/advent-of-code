@@ -1,53 +1,45 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day2Solver {
-    static int solve(List<Tuple2<String, Integer>> input) {
-        def forward = input
-                .findAll { it.first == 'forward' }
-                .sum { it.getSecond() }
+import java.util.List;
 
-        def up = input
-                .findAll { it.first == 'up' }
-                .sum { it.getSecond() }
+public class Day2Solver {
+    public static int solve(List<Command> input) {
+        int forward = sum(input, "forward");
+        int depth = sum(input, "down") - sum(input, "up");
 
-        def down = input
-                .findAll { it.first == 'down' }
-                .sum { it.getSecond() }
-
-        forward * (down - up)
+        return forward * depth;
     }
 
-    static int solve2(List<Tuple2<String, Integer>> input) {
-        def position = new Position(0, 0, 0)
+    public static int solve2(List<Command> input) {
+        var position = new Position(0, 0, 0);
 
-        input.each {
-            position = reduce(position, it)
+        for (Command command : input) {
+            position = position.apply(command);
         }
 
-        position.forward * position.depth
+        return position.forward() * position.depth();
     }
 
-    static Position reduce(Position p, Tuple2<String, Integer> val) {
-        switch (val.first) {
-            case 'forward':
-                return new Position(p.forward + val.getSecond(), p.depth + (p.aim * val.getSecond()), p.aim)
-            case 'up':
-                return new Position(p.forward, p.depth, p.aim - val.getSecond())
-            case 'down':
-                return new Position(p.forward, p.depth, p.aim + val.getSecond())
+    private static int sum(List<Command> input, String direction) {
+        return input.stream()
+                .filter(command -> command.direction().equals(direction))
+                .mapToInt(Command::value)
+                .sum();
+    }
+
+    public record Command(String direction, int value) {
+    }
+
+    record Position(int forward, int depth, int aim) {
+        Position apply(Command command) {
+            int value = command.value();
+
+            return switch (command.direction()) {
+                case "forward" -> new Position(forward + value, depth + aim * value, aim);
+                case "up" -> new Position(forward, depth, aim - value);
+                case "down" -> new Position(forward, depth, aim + value);
+                default -> throw new IllegalArgumentException("Unknown direction: " + command.direction());
+            };
         }
     }
-
-    static class Position {
-        int forward
-        int depth
-        int aim
-
-        Position(final int forward, final int depth, final int aim) {
-            this.forward = forward
-            this.depth = depth
-            this.aim = aim
-        }
-    }
-
 }

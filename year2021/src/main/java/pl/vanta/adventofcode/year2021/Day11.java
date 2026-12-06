@@ -1,99 +1,87 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day11 {
-    static int[][] parse(String input) {
-        input.split('\n')
-                .collect { it.split('').collect { it as int }.toArray() }
-                .toArray()
+public class Day11 {
+    private static final int DAYS = 100;
+    private static final int MAX_ENERGY = 9;
+
+    public static int[][] parse(String input) {
+        return input.lines()
+                .map(line -> line.trim().chars().map(c -> c - '0').toArray())
+                .toArray(int[][]::new);
     }
 
-    static int solve(int[][] input) {
-        (1..100)
-                .collect { processDay(input, it) }
-                .sum()
-    }
+    public static int solve(int[][] input) {
+        int flashes = 0;
 
-    static long solve2(int[][] input) {
-        int counter = 0
-        def flashes = 0
-        
-        while(flashes != 100 || flashes == 0) {
-            flashes = processDay(input, counter++)
+        for (int day = 0; day < DAYS; day++) {
+            flashes += step(input);
         }
-        
-        counter
+
+        return flashes;
     }
 
-    static int processDay(int[][] ints, int day) {
-        phase1(ints)
-        int flashes = phase2(ints)
-        phase3(ints)
+    // First step in which every octopus flashes
+    public static long solve2(int[][] input) {
+        int octopuses = input.length * input[0].length;
+        int steps = 0;
+        int flashes;
 
-        println("Day $day=$flashes")
-        
-        flashes
+        do {
+            flashes = step(input);
+            steps++;
+        } while (flashes != octopuses);
+
+        return steps;
     }
 
-    private static void phase1(int[][] ints) {
-        for (int i = 0; i < ints.length; i++) {
-            for (int j = 0; j < ints.length; j++) {
-                ints[i][j]++
+    static int step(int[][] grid) {
+        for (int[] row : grid) {
+            for (int j = 0; j < row.length; j++) {
+                row[j]++;
             }
         }
-    }
 
-    private static int phase2(int[][] ints) {
-        def flashes = []
-        def keepLooping = true
+        boolean[][] flashed = new boolean[grid.length][grid[0].length];
+        int flashes = 0;
 
-        while (keepLooping) {
-            def newFlashes = []
-
-            for (int i = 0; i < ints.length; i++) {
-                for (int j = 0; j < ints.length; j++) {
-                    if (ints[i][j] > 9 && !flashes.contains([i, j])) {
-                        newFlashes << [i, j]
-                        processAdjacent(ints, i, j)
-                    }
-                }
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[i].length; j++) {
+                flashes += flash(grid, flashed, i, j);
             }
-
-            flashes.addAll(newFlashes)
-            keepLooping = !newFlashes.isEmpty()
         }
 
-        flashes.size()
-    }
-
-    private static void phase3(int[][] ints) {
-        for (int i = 0; i < ints.length; i++) {
-            for (int j = 0; j < ints.length; j++) {
-                if (ints[i][j] > 9) {
-                    ints[i][j] = 0
+        for (int[] row : grid) {
+            for (int j = 0; j < row.length; j++) {
+                if (row[j] > MAX_ENERGY) {
+                    row[j] = 0;
                 }
             }
         }
+
+        return flashes;
     }
 
-    static void processAdjacent(int[][] ints, int i, int j) {
-        getAdjacent(i, j, ints.length, ints[i].length)
-                .each {
-                    ints[it[0]][it[1]] += 1
+    // Flashes (i, j) if it has enough energy and has not flashed yet, then the neighbours it pushed over the limit
+    private static int flash(int[][] grid, boolean[][] flashed, int i, int j) {
+        if (grid[i][j] <= MAX_ENERGY || flashed[i][j]) {
+            return 0;
+        }
+
+        flashed[i][j] = true;
+        int flashes = 1;
+
+        for (int di = -1; di <= 1; di++) {
+            for (int dj = -1; dj <= 1; dj++) {
+                int ni = i + di;
+                int nj = j + dj;
+
+                if ((di != 0 || dj != 0) && ni >= 0 && nj >= 0 && ni < grid.length && nj < grid[ni].length) {
+                    grid[ni][nj]++;
+                    flashes += flash(grid, flashed, ni, nj);
                 }
-    }
+            }
+        }
 
-    static def getAdjacent(int i, int j, int iMax, int jMax) {
-        def result = [
-                [i - 1, j - 1],
-                [i - 1, j],
-                [i - 1, j + 1],
-                [i, j - 1],
-                [i, j + 1],
-                [i + 1, j - 1],
-                [i + 1, j],
-                [i + 1, j + 1],
-        ]
-
-        result.findAll { it[0] >= 0 && it[1] >= 0 && it[0] < iMax && it[1] < jMax }
+        return flashes;
     }
 }

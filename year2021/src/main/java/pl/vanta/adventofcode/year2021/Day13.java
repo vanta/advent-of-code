@@ -1,153 +1,137 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day13 {
-    static Input parse(String input) {
-        def folds = input.split('\n')
-                .findAll { it.startsWith('fold') }
-                .collect { it.replace('fold along ', '') }
-                .collect { it.split('=') }
-                .collect { new Fold(orientation: it[0].chars[0], value: it[1] as int) }
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
-        def dots = input.split('\n')
-                .findAll { it.contains(',') }
-                .collect { it.split(',') }
-                .collect { new Tuple2<>(it[0] as int, it[1] as int) } as Set
+import static java.util.Map.entry;
 
-        new Input(paper: new Paper(dots), folds: folds)
+public class Day13 {
+    // The puzzle's 4x6 font, plus the 5x5 square produced by the example input
+    private static final Map<String, Character> GLYPHS = Map.ofEntries(
+            glyph('A', ".##.", "#..#", "#..#", "####", "#..#", "#..#"),
+            glyph('B', "###.", "#..#", "###.", "#..#", "#..#", "###."),
+            glyph('C', ".##.", "#..#", "#...", "#...", "#..#", ".##."),
+            glyph('E', "####", "#...", "###.", "#...", "#...", "####"),
+            glyph('F', "####", "#...", "###.", "#...", "#...", "#..."),
+            glyph('G', ".##.", "#..#", "#...", "#.##", "#..#", ".###"),
+            glyph('H', "#..#", "#..#", "####", "#..#", "#..#", "#..#"),
+            glyph('J', "..##", "...#", "...#", "...#", "#..#", ".##."),
+            glyph('K', "#..#", "#.#.", "##..", "#.#.", "#.#.", "#..#"),
+            glyph('L', "#...", "#...", "#...", "#...", "#...", "####"),
+            glyph('O', "#####", "#...#", "#...#", "#...#", "#####"),
+            glyph('P', "###.", "#..#", "#..#", "###.", "#...", "#..."),
+            glyph('R', "###.", "#..#", "#..#", "###.", "#.#.", "#..#"),
+            glyph('S', ".###", "#...", "#...", ".##.", "...#", "###."),
+            glyph('U', "#..#", "#..#", "#..#", "#..#", "#..#", ".##."),
+            glyph('Z', "####", "...#", "..#.", ".#..", "#...", "####")
+    );
+
+    public static Input parse(String input) {
+        List<String> lines = input.lines().map(String::trim).toList();
+
+        Set<Dot> dots = lines.stream()
+                .filter(line -> line.contains(","))
+                .map(line -> line.split(","))
+                .map(parts -> new Dot(Integer.parseInt(parts[0]), Integer.parseInt(parts[1])))
+                .collect(Collectors.toCollection(HashSet::new));
+
+        List<Fold> folds = lines.stream()
+                .filter(line -> line.startsWith("fold along "))
+                .map(line -> line.substring("fold along ".length()).split("="))
+                .map(parts -> new Fold(parts[0].charAt(0), Integer.parseInt(parts[1])))
+                .toList();
+
+        return new Input(dots, folds);
     }
 
-    static int solve(Input input) {
-        def fold = input.folds[0]
-
-        input.paper.fold(fold.getOrientation(), fold.getValue())
-
-        input.paper.countDots()
+    public static int solve(Input input) {
+        return fold(input.dots(), input.folds().getFirst()).size();
     }
 
-    static String solve2(Input input) {
-        def fold = input.folds.each {
-            input.paper.fold(it.getOrientation(), it.getValue())
+    public static String solve2(Input input) {
+        Set<Dot> dots = input.dots();
+
+        for (Fold fold : input.folds()) {
+            dots = fold(dots, fold);
         }
 
-        input.paper.read()
+        return read(dots);
     }
 
-    static class Input {
-        Paper paper
-        List<Fold> folds = []
+    // Mirrors every dot beyond the fold line onto the other side
+    static Set<Dot> fold(Set<Dot> dots, Fold fold) {
+        return dots.stream()
+                .map(dot -> fold.orientation() == 'x'
+                        ? new Dot(mirror(dot.x(), fold.value()), dot.y())
+                        : new Dot(dot.x(), mirror(dot.y(), fold.value())))
+                .collect(Collectors.toSet());
     }
 
-    static class Fold {
-        char orientation
-        int value
+    private static int mirror(int coordinate, int line) {
+        return coordinate > line ? 2 * line - coordinate : coordinate;
     }
 
-    static class Paper {
-        private static final X = 'x' as char
-        private static final Y = 'y' as char
-        Set<Tuple2<Integer, Integer>> dots
-        int maxX
-        int maxY
+    // Letters are separated by columns without dots; each one is trimmed to its dots and looked up in GLYPHS
+    static String read(Set<Dot> dots) {
+        int minX = dots.stream().mapToInt(Dot::x).min().orElseThrow();
+        int maxX = dots.stream().mapToInt(Dot::x).max().orElseThrow();
+        int minY = dots.stream().mapToInt(Dot::y).min().orElseThrow();
+        int maxY = dots.stream().mapToInt(Dot::y).max().orElseThrow();
 
-        Paper(Set<Tuple2<Integer, Integer>> dots) {
-            this.dots = dots
+        var result = new StringBuilder();
+        List<String> letterRows = new ArrayList<>();
 
-            maxX = dots.collect { it.getFirst() }.max()
-            maxY = dots.collect { it.getSecond() }.max()
-        }
+        for (int x = minX; x <= maxX + 1; x++) {
+            int column = x;
+            boolean empty = IntStream.rangeClosed(minY, maxY).noneMatch(y -> dots.contains(new Dot(column, y)));
 
-        int countDots() {
-            dots.size()
-        }
-
-        void fold(char orientation, int value) {
-            def dotsToRemove
-            def dotsToAdd
-
-            if (X == orientation) {
-                dotsToRemove = dots.findAll { it.getFirst() > value }
-                dotsToAdd = dotsToRemove.collect { new Tuple2<>(maxX - it.getFirst(), it.getSecond()) }
-                maxX = value - 1
-            } else {
-                dotsToRemove = dots.findAll { it.getSecond() > value }
-                dotsToAdd = dotsToRemove.collect { new Tuple2<>(it.getFirst(), maxY - it.getSecond()) }
-                maxY = value - 1
-            }
-
-            dots.removeAll(dotsToRemove)
-            dots.addAll(dotsToAdd)
-
-            println("Dots=$dots")
-        }
-
-        // Letters are separated by columns without dots; each one is trimmed to its dots and looked up in GLYPHS
-        String read() {
-            def xs = dots.collect { it.getFirst() }
-            def ys = dots.collect { it.getSecond() }
-            def minY = ys.min()
-            def maxY = ys.max()
-
-            def letters = []
-            def current = []
-            for (int x = xs.min(); x <= xs.max() + 1; x++) {
-                def column = (minY..maxY).collect { y -> dots.contains(new Tuple2(x, y)) ? '#' : '.' }.join()
-                if (column.contains('#')) {
-                    current << column
-                } else if (current) {
-                    letters << current
-                    current = []
+            if (!empty) {
+                if (letterRows.isEmpty()) {
+                    IntStream.rangeClosed(minY, maxY).forEach(_ -> letterRows.add(""));
                 }
-            }
-
-            letters.collect { columns ->
-                def pattern = trim(columnsToRows(columns))
-                def letter = GLYPHS[pattern]
+                for (int y = minY; y <= maxY; y++) {
+                    letterRows.set(y - minY, letterRows.get(y - minY) + (dots.contains(new Dot(x, y)) ? '#' : '.'));
+                }
+            } else if (!letterRows.isEmpty()) {
+                String pattern = trim(letterRows);
+                Character letter = GLYPHS.get(pattern);
                 if (letter == null) {
-                    throw new IllegalStateException("Unknown letter:\n${pattern}")
+                    throw new IllegalStateException("Unknown letter:\n" + pattern);
                 }
-                letter
-            }.join()
-        }
-
-        private static List<String> columnsToRows(List<String> columns) {
-            (0..<columns[0].length()).collect { row -> columns.collect { it[row] }.join() }
-        }
-
-        // Removes empty rows and columns around the dots and joins the rows with '\n'
-        private static String trim(List<String> rows) {
-            def filled = rows.findAll { it.contains('#') }
-            def first = filled.collect { it.indexOf('#') }.min()
-            def last = filled.collect { it.lastIndexOf('#') }.max()
-            filled.collect { it.substring(first, last + 1) }.join('\n')
-        }
-
-        // The puzzle's 4x6 font, plus the 5x5 square produced by the example input
-        private static final Map<String, String> GLYPHS = [
-                A: ['.##.', '#..#', '#..#', '####', '#..#', '#..#'],
-                B: ['###.', '#..#', '###.', '#..#', '#..#', '###.'],
-                C: ['.##.', '#..#', '#...', '#...', '#..#', '.##.'],
-                E: ['####', '#...', '###.', '#...', '#...', '####'],
-                F: ['####', '#...', '###.', '#...', '#...', '#...'],
-                G: ['.##.', '#..#', '#...', '#.##', '#..#', '.###'],
-                H: ['#..#', '#..#', '####', '#..#', '#..#', '#..#'],
-                J: ['..##', '...#', '...#', '...#', '#..#', '.##.'],
-                K: ['#..#', '#.#.', '##..', '#.#.', '#.#.', '#..#'],
-                L: ['#...', '#...', '#...', '#...', '#...', '####'],
-                O: ['#####', '#...#', '#...#', '#...#', '#####'],
-                P: ['###.', '#..#', '#..#', '###.', '#...', '#...'],
-                R: ['###.', '#..#', '#..#', '###.', '#.#.', '#..#'],
-                S: ['.###', '#...', '#...', '.##.', '...#', '###.'],
-                U: ['#..#', '#..#', '#..#', '#..#', '#..#', '.##.'],
-                Z: ['####', '...#', '..#.', '.#..', '#...', '####'],
-        ].collectEntries { letter, rows -> [(trim(rows)): letter] }
-
-        void print() {
-            for (int j = 0; j <= maxY; j++) {
-                for (int i = 0; i <= maxX; i++) {
-                    print(dots.contains(new Tuple2(i, j)) ? '#' : '.')
-                }
-                print('\n')
+                result.append(letter);
+                letterRows.clear();
             }
         }
+
+        return result.toString();
+    }
+
+    // Removes empty rows and columns around the dots and joins the rows with '\n'
+    private static String trim(List<String> rows) {
+        List<String> filled = rows.stream().filter(row -> row.contains("#")).toList();
+        int first = filled.stream().mapToInt(row -> row.indexOf('#')).min().orElseThrow();
+        int last = filled.stream().mapToInt(row -> row.lastIndexOf('#')).max().orElseThrow();
+
+        return filled.stream()
+                .map(row -> row.substring(first, last + 1))
+                .collect(Collectors.joining("\n"));
+    }
+
+    private static Map.Entry<String, Character> glyph(char letter, String... rows) {
+        return entry(trim(List.of(rows)), letter);
+    }
+
+    public record Input(Set<Dot> dots, List<Fold> folds) {
+    }
+
+    public record Fold(char orientation, int value) {
+    }
+
+    public record Dot(int x, int y) {
     }
 }

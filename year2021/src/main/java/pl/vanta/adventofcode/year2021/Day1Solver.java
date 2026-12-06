@@ -1,54 +1,21 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day1Solver {
-    static int solve(List<Integer> input) {
-        int counter = 0
-        int result = 0
+import java.util.List;
+import java.util.stream.IntStream;
 
-        if (input.size() < 2) {
-            0
-        } else {
-            def previous = input[counter]
-
-            while (counter < input.size()) {
-                def current = input[++counter]
-
-                if (current > previous) {
-                    result++
-                }
-
-                previous = current
-            }
-
-            result
-        }
+public class Day1Solver {
+    public static int solve(List<Integer> input) {
+        return countIncreases(input, 1);
     }
 
-    static int solve2(List<Integer> input) {
-        int counter = 0
-        int result = 0
+    // Two 3-measurement windows share their middle values, so only the first and last measurement decide
+    public static int solve2(List<Integer> input) {
+        return countIncreases(input, 3);
+    }
 
-        if (input.size() < 4) {
-            0
-        } else {
-            def previous = input[counter]
-
-            while (counter++ < input.size() - 3) {
-                def current1 = input[counter]
-                def current2 = input[counter + 1]
-                def current3 = input[counter + 2]
-
-                def sumPrevious = previous + current1 + current2
-                def sumCurrent = current1 + current2 + current3
-
-                if (sumCurrent > sumPrevious) {
-                    result++
-                }
-
-                previous = current1
-            }
-
-            result
-        }
+    private static int countIncreases(List<Integer> input, int distance) {
+        return (int) IntStream.range(distance, input.size())
+                .filter(i -> input.get(i) > input.get(i - distance))
+                .count();
     }
 }

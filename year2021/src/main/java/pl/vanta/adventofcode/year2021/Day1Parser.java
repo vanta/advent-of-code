@@ -1,9 +1,12 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day1Parser {
-    static List<Integer> parse(String input) {
-        input
-                .split("\n")
-                .collect { it.toInteger() }
+import java.util.List;
+
+public class Day1Parser {
+    public static List<Integer> parse(String input) {
+        return input.lines()
+                .map(String::trim)
+                .map(Integer::parseInt)
+                .toList();
     }
 }

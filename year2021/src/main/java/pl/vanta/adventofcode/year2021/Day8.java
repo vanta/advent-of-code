@@ -1,91 +1,101 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
-class Day8 {
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
-    static List<Line> parse(String input) {
-        input.split('\n')
-                .collect {
-                    it.split('\\|')
-                }
-                .collect {
-                    new Line(inputs: it[0].trim().split(' ') as List, outputs: it[1].trim().split(' ') as List)
-                }
+public class Day8 {
+    // Segment counts of 1, 7, 4 and 8, the digits that can be told apart by length alone
+    private static final Set<Integer> UNIQUE_LENGTHS = Set.of(2, 3, 4, 7);
+
+    public static List<Line> parse(String input) {
+        return input.lines()
+                .map(line -> line.split("\\|"))
+                .map(parts -> new Line(words(parts[0]), words(parts[1])))
+                .toList();
     }
 
-    static int solve(List<Line> input) {
-        input.sum {
-            it.outputs.count {
-                it.length() == 2 || it.length() == 3 || it.length() == 4 || it.length() == 7
+    private static List<String> words(String s) {
+        return Arrays.asList(s.trim().split(" "));
+    }
+
+    public static int solve(List<Line> input) {
+        return (int) input.stream()
+                .flatMap(line -> line.outputs().stream())
+                .filter(output -> UNIQUE_LENGTHS.contains(output.length()))
+                .count();
+    }
+
+    public static long solve2(List<Line> input) {
+        return input.stream()
+                .mapToLong(Line::value)
+                .sum();
+    }
+
+    public record Line(List<String> inputs, List<String> outputs) {
+        int value() {
+            Map<Set<Character>, Integer> digits = decode();
+
+            int result = 0;
+            for (String output : outputs) {
+                result = result * 10 + digits.get(segments(output));
             }
+
+            return result;
+        }
+
+        private Map<Set<Character>, Integer> decode() {
+            List<Set<Character>> bySize = inputs.stream()
+                    .sorted(Comparator.comparingInt(String::length))
+                    .map(Line::segments)
+                    .toList();
+
+            var x1 = bySize.get(0);
+            var x7 = bySize.get(1);
+            var x4 = bySize.get(2);
+            var x8 = bySize.get(9);
+            List<Set<Character>> fiveSegments = new ArrayList<>(bySize.subList(3, 6));
+            List<Set<Character>> sixSegments = new ArrayList<>(bySize.subList(6, 9));
+
+            var x3 = take(fiveSegments, x7);
+            var x9 = take(sixSegments, x3);
+            var x0 = take(sixSegments, x1);
+            var x6 = sixSegments.getFirst();
+
+            Set<Character> x4WithoutX1 = new HashSet<>(x4);
+            x4WithoutX1.removeAll(x1);
+            var x5 = take(fiveSegments, x4WithoutX1);
+            var x2 = fiveSegments.getFirst();
+
+            Map<Set<Character>, Integer> digits = new HashMap<>();
+            List.of(x0, x1, x2, x3, x4, x5, x6, x7, x8, x9)
+                    .forEach(digit -> digits.put(digit, digits.size()));
+
+            return digits;
+        }
+
+        // Removes and returns the first candidate that has all the given segments
+        private static Set<Character> take(List<Set<Character>> candidates, Set<Character> required) {
+            var found = candidates.stream()
+                    .filter(candidate -> candidate.containsAll(required))
+                    .findFirst()
+                    .orElseThrow();
+
+            candidates.remove(found);
+
+            return found;
+        }
+
+        private static Set<Character> segments(String s) {
+            return s.chars()
+                    .mapToObj(c -> (char) c)
+                    .collect(Collectors.toSet());
         }
     }
-
-    static long solve2(List<Line> input) {
-        input.sum {
-            def val = it.getValue()
-            println "$it value is=$val"
-            val
-        }
-    }
-
-    static class Line {
-        List<String> inputs = []
-        List<String> outputs = []
-        Map<Set<Character>, String> mapping = [:]
-
-        @Override
-        String toString() {
-            "Line: in=$inputs, out=$outputs"
-        }
-
-        int getValue() {
-            decodeInput()
-
-            outputs
-                    .collect { getStringValue(it) }
-                    .join() as int
-        }
-
-        String getStringValue(String number) {
-            def chars = number.chars as Set
-            mapping.get(chars)
-        }
-
-        void decodeInput() {
-            inputs.sort { it.length() }
-            def inputsChars = inputs.collect { it.chars as Set<Character> }
-
-            def x1 = inputsChars[0]
-            def x7 = inputsChars[1]
-            def x4 = inputsChars[2]
-            def x8 = inputsChars[9]
-            def l5 = [inputsChars[3], inputsChars[4], inputsChars[5]] as Set
-            def l6 = [inputsChars[6], inputsChars[7], inputsChars[8]] as Set
-
-            mapping.put(x1, '1')
-            mapping.put(x7, '7')
-            mapping.put(x4, '4')
-            mapping.put(x8, '8')
-
-            def x3 = l5.find { it.containsAll(x7) }
-            l5.remove(x3)
-            mapping.put(x3, '3')
-
-            def x9 = l6.find { it.containsAll(x3) }
-            l6.remove(x9)
-            mapping.put(x9, '9')
-
-            def x0 = l6.find { it.containsAll(x1) }
-            l6.remove(x0)
-            mapping.put(x0, '0')
-            mapping.put(l6[0], '6')
-
-            def diff = x4 - x1
-            def x5 = l5.find { it.containsAll(diff) }
-            l5.remove(x5)
-            mapping.put(x5, '5')
-            mapping.put(l5[0], '2')
-        }
-    }
-
 }

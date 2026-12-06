@@ -1,24 +1,33 @@
-package pl.vanta.adventofcode.year2017.day1
+package pl.vanta.adventofcode.year2017.day1;
 
+import java.util.List;
+import java.util.regex.MatchResult;
+import java.util.regex.Pattern;
 
-class Solver1 {
-    static pattern = /.*?(.)(\1+).*?/
+public class Solver1 {
+    private static final Pattern REPEATED = Pattern.compile("(.)\\1+");
 
-    static int solve(String input) {
-        def result = findGroups(input)
-                .collect {it - it[0]}
-                .collect {[size: it.size(), val: it[0] as Integer]}
-                .collect {it.size * it.val}
-                .sum(0)
+    // Sums the digits equal to the next one; the sequence is circular, so the last digit is compared with the first
+    public static int solve(String input) {
+        String digits = input.trim();
+        int sum = 0;
 
-        result + (startEndTheSame(input) ? input[0] as Integer : 0)
+        for (int i = 0; i < digits.length(); i++) {
+            char current = digits.charAt(i);
+
+            if (current == digits.charAt((i + 1) % digits.length())) {
+                sum += Character.digit(current, 10);
+            }
+        }
+
+        return sum;
     }
 
-    static boolean startEndTheSame(String input) {
-        input[0] == input[input.size() - 1]
-    }
-
-    static findGroups(String str) {
-        (str =~ pattern).collect {it[1] + it[2]}
+    // Runs of at least two identical characters, e.g. "baaabcc" -> ["aaa", "cc"]
+    public static List<String> findGroups(String str) {
+        return REPEATED.matcher(str)
+                .results()
+                .map(MatchResult::group)
+                .toList();
     }
 }

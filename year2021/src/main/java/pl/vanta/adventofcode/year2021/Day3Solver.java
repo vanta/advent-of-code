@@ -1,86 +1,56 @@
-package pl.vanta.adventofcode.year2021
+package pl.vanta.adventofcode.year2021;
 
+import java.util.List;
 
-import static java.lang.Integer.parseInt
+import static java.lang.Integer.parseInt;
 
-class Day3Solver {
-    static int solve(List<String> input) {
-        int[] counts = new int[input[0].length()]
+public class Day3Solver {
+    public static int solve(List<String> input) {
+        int width = input.getFirst().length();
+        var gamma = new StringBuilder();
+        var epsilon = new StringBuilder();
 
-        input.each {
-            for (int i = 0; i < it.length(); i++) {
-                it[i] == '1' ? counts[i]++ : counts[i]--
-            }
+        for (int i = 0; i < width; i++) {
+            boolean onesWin = count(input, i) > 0;
+
+            gamma.append(onesWin ? '1' : '0');
+            epsilon.append(onesWin ? '0' : '1');
         }
 
-        def gammaString = ''
-        def epsilonString = ''
-
-        for (int i = 0; i < counts.size(); i++) {
-            if (counts[i] > 0) {
-                gammaString += '1'
-                epsilonString += '0'
-            } else {
-                gammaString += '0'
-                epsilonString += '1'
-            }
-        }
-
-        parseInt(gammaString, 2) * parseInt(epsilonString, 2)
+        return parseInt(gamma.toString(), 2) * parseInt(epsilon.toString(), 2);
     }
 
-    static int solve2(List<String> input) {
-        def ox = re(input, 0, true)
-        def co2 = re(input, 0, false)
+    public static int solve2(List<String> input) {
+        String oxygen = rating(input, 0, true);
+        String co2 = rating(input, 0, false);
 
-        parseInt(ox, 2) * parseInt(co2, 2)
+        return parseInt(oxygen, 2) * parseInt(co2, 2);
     }
 
-    static String re(List<String> list, int currentBit, boolean positive) {
-        if (list.size() == 1) {
-            return list.first()
-        } else {
-            def count = count(list, currentBit)
-
-            def newInput = filterRows(list, currentBit, count, positive)
-
-            return re(newInput, currentBit + 1, positive)
+    // Keeps the rows with the most (or least) common bit at currentBit until one row is left; ties keep '1' (or '0')
+    static String rating(List<String> rows, int currentBit, boolean mostCommon) {
+        if (rows.size() == 1) {
+            return rows.getFirst();
         }
+
+        boolean onesWin = count(rows, currentBit) >= 0;
+        char kept = onesWin == mostCommon ? '1' : '0';
+
+        var filtered = rows.stream()
+                .filter(row -> row.charAt(currentBit) == kept)
+                .toList();
+
+        return rating(filtered, currentBit + 1, mostCommon);
     }
 
-    static List<String> filterRows(List<String> strings, int currentBit, int criteria, boolean positive) {
-        strings.findAll {
-            filterRow(criteria, positive, it[currentBit])
-        }
-    }
+    // Number of '1' minus number of '0' at the given position
+    static int count(List<String> rows, int bitIndex) {
+        int count = 0;
 
-    static boolean filterRow(int criteria, boolean positive, String row) {
-        if (positive) {
-            if (criteria > 0) {
-                row.startsWith('1')
-            } else if (criteria < 0) {
-                row.startsWith('0')
-            } else {
-                row.startsWith('1')
-            }
-        } else {
-            if (criteria > 0) {
-                row.startsWith('0')
-            } else if (criteria < 0) {
-                row.startsWith('1')
-            } else {
-                row.startsWith('0')
-            }
-        }
-    }
-
-    static int count(List<String> input, int bitIndex) {
-        int count = 0
-
-        input.each {
-            it[bitIndex] == '1' ? count++ : count--
+        for (String row : rows) {
+            count += row.charAt(bitIndex) == '1' ? 1 : -1;
         }
 
-        count
+        return count;
     }
 }
