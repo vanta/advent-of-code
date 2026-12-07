@@ -25,7 +25,7 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
                 .collect(toMap(
                         a -> a[0].trim(),
                         a -> map(a[1].trim()),
-                        (o, o2) -> new CombinedLocation(o, o2)
+                        CombinedLocation::new
                 ));
     }
 
