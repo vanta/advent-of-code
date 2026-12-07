@@ -12,7 +12,7 @@ class Day7Spec extends BaseSpec2024 {
 
     @Override
     Location getRealAnswer1() {
-        new Location(0, 0)
+        new Location(19350,11895)
     }
 
     @Override

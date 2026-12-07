@@ -24,7 +24,8 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
                 .map(s -> s.split("is"))
                 .collect(toMap(
                         a -> a[0].trim(),
-                        a -> map(a[1].trim())
+                        a -> map(a[1].trim()),
+                        (o, o2) -> new CombinedLocation(o, o2)
                 ));
     }
 
@@ -88,6 +89,18 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
             var l = input.get(from).getLocation(input);
 
             return new Location(l.x() + dx, l.y() + dy);
+        }
+    }
+
+    public record CombinedLocation(LocationInstruction li1, LocationInstruction li2) implements LocationInstruction {
+        @Override
+        public Location getLocation(Map<String, LocationInstruction> input) {
+            var l1 = li1.getLocation(input);
+            var l2 = li2.getLocation(input);
+
+            assert l1.x() == l2.x() && l1.y() == l2.y();
+
+            return l1;
         }
     }
 }
