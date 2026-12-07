@@ -3,6 +3,7 @@ package pl.vanta.adventofcode.year2026
 import pl.vanta.adventofcode.BaseSpec2024
 import pl.vanta.adventofcode.Location
 import pl.vanta.adventofcode.ParserSolver
+import pl.vanta.adventofcode.UnorderedPair
 
 class Day7Spec extends BaseSpec2024 {
     @Override
@@ -36,5 +37,11 @@ class Day7Spec extends BaseSpec2024 {
 
     boolean skipExamplePart2() {
         true
+    }
+
+    def 'should BetweenLocation bi bidirectional'() {
+        expect:
+        new Day7.BetweenLocation(UnorderedPair.of('A', 'B')) ==
+                new Day7.BetweenLocation(UnorderedPair.of('B', 'A'))
     }
 }
