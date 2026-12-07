@@ -50,9 +50,7 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
 
     @Override
     public Location solve(Map<String, Day7.LocationInstruction> input) {
-        var shovel = input.get(SHOVEL);
-
-        return shovel.getLocation(input);
+        return input.get(SHOVEL).getLocation(input);
     }
 
     @Override
