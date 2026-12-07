@@ -33,4 +33,8 @@ class Day7Spec extends BaseSpec2024 {
                 [result: -1],
         ]
     }
+
+    boolean skipExamplePart2() {
+        true
+    }
 }

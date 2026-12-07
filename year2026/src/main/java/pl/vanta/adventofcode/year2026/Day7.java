@@ -2,6 +2,7 @@ package pl.vanta.adventofcode.year2026;
 
 import pl.vanta.adventofcode.Location;
 import pl.vanta.adventofcode.ParserSolver;
+import pl.vanta.adventofcode.UnorderedPair;
 
 import java.util.Map;
 import java.util.stream.Stream;
@@ -12,6 +13,7 @@ import static java.util.stream.Collectors.toMap;
 public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>, Location> {
 
     private static final String SHOVEL = "SHOVEL";
+    private static final String X = "X";
 
     @Override
     public int getDayNumber() {
@@ -42,7 +44,7 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
             }
             case String s when str.contains("between") -> {
                 var between = s.replace("between", "").trim().split("and");
-                yield new BetweenLocation(between[0].trim(), between[1].trim());
+                yield new BetweenLocation(UnorderedPair.of(between[0].trim(), between[1].trim()));
             }
             default -> throw new IllegalArgumentException("Invalid input: " + str);
         };
@@ -55,9 +57,7 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
 
     @Override
     public Location solve2(Map<String, Day7.LocationInstruction> input) {
-
-
-        return new Location(-1, -1);
+        return input.get(X).getLocation(input);
     }
 
     public interface LocationInstruction {
@@ -71,11 +71,11 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
         }
     }
 
-    public record BetweenLocation(String from, String to) implements LocationInstruction {
+    public record BetweenLocation(UnorderedPair<String> betweenLocation) implements LocationInstruction {
         @Override
         public Location getLocation(Map<String, LocationInstruction> input) {
-            var l1 = input.get(from).getLocation(input);
-            var l2 = input.get(to).getLocation(input);
+            var l1 = input.get(betweenLocation.first()).getLocation(input);
+            var l2 = input.get(betweenLocation.second()).getLocation(input);
 
             return new Location((l1.x() + l2.x()) / 2, (l1.y() + l2.y()) / 2);
         }
