@@ -4,13 +4,13 @@ import pl.vanta.adventofcode.Location;
 import pl.vanta.adventofcode.ParserSolver;
 import pl.vanta.adventofcode.UnorderedPair;
 
-import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static java.lang.Integer.parseInt;
-import static java.util.stream.Collectors.toMap;
+import static java.util.stream.Collectors.toSet;
 
-public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>, Location> {
+public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
 
     private static final String SHOVEL = "SHOVEL";
     private static final String X = "X";
@@ -21,14 +21,12 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
     }
 
     @Override
-    public Map<String, Day7.LocationInstruction> parse(String lines) {
+    public Set<Day7.Mapping> parse(String lines) {
         return Stream.of(lines.split("\n"))
                 .map(s -> s.split("is"))
-                .collect(toMap(
-                        a -> a[0].trim(),
-                        a -> map(a[1].trim()),
-                        CombinedLocation::new
-                ));
+                .map(a -> new Mapping(a[0].trim(), map(a[1].trim())))
+                .collect(toSet());
+
     }
 
     private static Day7.LocationInstruction map(String str) {
@@ -51,31 +49,38 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
     }
 
     @Override
-    public Location solve(Map<String, Day7.LocationInstruction> input) {
-        return input.get(SHOVEL).getLocation(input);
+    public Location solve(Set<Day7.Mapping> input) {
+        return find(input, SHOVEL).locationInstruction().getLocation(input);
     }
 
     @Override
-    public Location solve2(Map<String, Day7.LocationInstruction> input) {
-        return input.get(X).getLocation(input);
+    public Location solve2(Set<Day7.Mapping> input) {
+        return find(input, X).locationInstruction().getLocation(input);
+    }
+
+    private static Mapping find(Set<Mapping> input, String name) {
+        return input.stream()
+                .filter(m -> m.name().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Invalid input: " + name));
     }
 
     public interface LocationInstruction {
-        Location getLocation(Map<String, Day7.LocationInstruction> input);
+        Location getLocation(Set<Mapping> input);
     }
 
     public record ExactLocation(int x, int y) implements LocationInstruction {
         @Override
-        public Location getLocation(Map<String, Day7.LocationInstruction> input) {
+        public Location getLocation(Set<Mapping> input) {
             return new Location(x, y);
         }
     }
 
     public record BetweenLocation(UnorderedPair<String> betweenLocation) implements LocationInstruction {
         @Override
-        public Location getLocation(Map<String, LocationInstruction> input) {
-            var l1 = input.get(betweenLocation.first()).getLocation(input);
-            var l2 = input.get(betweenLocation.second()).getLocation(input);
+        public Location getLocation(Set<Mapping> input) {
+            var l1 = find(input, betweenLocation.first()).locationInstruction().getLocation(input);
+            var l2 = find(input, betweenLocation.second()).locationInstruction().getLocation(input);
 
             return new Location((l1.x() + l2.x()) / 2, (l1.y() + l2.y()) / 2);
         }
@@ -83,22 +88,13 @@ public class Day7 implements ParserSolver<Map<String, Day7.LocationInstruction>,
 
     public record FromLocation(int dx, int dy, String from) implements LocationInstruction {
         @Override
-        public Location getLocation(Map<String, LocationInstruction> input) {
-            var l = input.get(from).getLocation(input);
+        public Location getLocation(Set<Mapping> input) {
+            var l = find(input, from).locationInstruction().getLocation(input);
 
             return new Location(l.x() + dx, l.y() + dy);
         }
     }
 
-    public record CombinedLocation(LocationInstruction li1, LocationInstruction li2) implements LocationInstruction {
-        @Override
-        public Location getLocation(Map<String, LocationInstruction> input) {
-            var l1 = li1.getLocation(input);
-            var l2 = li2.getLocation(input);
-
-            assert l1.x() == l2.x() && l1.y() == l2.y();
-
-            return l1;
-        }
+    public record Mapping(String name, LocationInstruction locationInstruction) {
     }
 }
