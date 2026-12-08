@@ -135,26 +135,25 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
         private final Map<String, Location> solved = new HashMap<>();
         private final Set<String> inProgress = new HashSet<>();
 
-        public Resolver(Set<Mapping> input) {
+        Resolver(Set<Mapping> input) {
             rules = input.stream().collect(groupingBy(Mapping::name,
                     mapping(Mapping::locationInstruction, toList())));
         }
 
-        Optional<Location> resolve(String name) {
+        public Optional<Location> resolve(String name) {
             if (solved.containsKey(name)) return Optional.of(solved.get(name));
-            if (!inProgress.add(name)) return Optional.empty();
-            try {
-                for (var i : rules.getOrDefault(name, List.of())) {
-                    var l = i.getLocation(this);
-                    if (l.isPresent()) {
-                        solved.put(name, l.get());
-                        return l;
-                    }
+            if (!inProgress.add(name)) return Optional.empty();       // cycle: this path gives nothing
+
+            for (var i : rules.getOrDefault(name, List.of())) {
+                var l = i.getLocation(this);
+                if (l.isPresent()) {
+                    solved.put(name, l.get());
+                    inProgress.remove(name);
+                    return l;
                 }
-                return Optional.empty();
-            } finally {
-                inProgress.remove(name);
             }
+            inProgress.remove(name);
+            return Optional.empty();
         }
     }
 }
