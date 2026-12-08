@@ -5,7 +5,6 @@ import pl.vanta.adventofcode.ParserSolver;
 import pl.vanta.adventofcode.UnorderedPair;
 
 import java.util.*;
-import java.util.stream.Stream;
 
 import static java.lang.Integer.parseInt;
 import static java.util.stream.Collectors.*;
@@ -21,25 +20,25 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
     }
 
     @Override
-    public Set<Day7.Mapping> parse(String lines) {
-        return Stream.of(lines.split("\n"))
+    public Set<Mapping> parse(String input) {
+        return input.lines()
                 .map(s -> s.split(" is ", 2))
                 .map(a -> new Mapping(a[0].trim(), map(a[1].trim())))
                 .collect(toSet());
     }
 
-    private static Day7.LocationInstruction map(String str) {
+    private static LocationInstruction map(String str) {
         return switch (str) {
-            case String s when str.startsWith("at") -> {
+            case String s when s.startsWith("at") -> {
                 var at = s.replace("at", "").trim().split(",");
                 yield new ExactLocation(parseInt(at[0].trim()), parseInt(at[1].trim()));
             }
-            case String s when str.contains("from") -> {
+            case String s when s.contains("from") -> {
                 var from = s.split("from");
                 var c = from[0].trim().split(",");
                 yield new FromLocation(parseInt(c[0]), parseInt(c[1]), from[1].trim());
             }
-            case String s when str.contains("between") -> {
+            case String s when s.contains("between") -> {
                 var between = s.replace("between", "").trim().split("and");
                 yield new BetweenLocation(UnorderedPair.of(between[0].trim(), between[1].trim()));
             }
@@ -48,12 +47,12 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
     }
 
     @Override
-    public Location solve(Set<Day7.Mapping> input) {
+    public Location solve(Set<Mapping> input) {
         return new Resolver(input).resolve(SHOVEL).orElseThrow();
     }
 
     @Override
-    public Location solve2(Set<Day7.Mapping> input) {
+    public Location solve2(Set<Mapping> input) {
         var all = addMoreRules(input);
         all.addAll(deriveRules(all));
 
@@ -61,7 +60,7 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
     }
 
     private Set<Mapping> addMoreRules(Set<Mapping> input) {
-        var rules = new HashSet<Day7.Mapping>();
+        var rules = new HashSet<Mapping>();
 
         for (Mapping mapping : input) {
             rules.add(mapping);
@@ -75,13 +74,6 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
         }
 
         return rules;
-    }
-
-    private static Set<LocationInstruction> find(Set<Mapping> input, String name) {
-        return input.stream()
-                .filter(m -> m.name().equals(name))
-                .map(Mapping::locationInstruction)
-                .collect(toSet());
     }
 
     public interface LocationInstruction {
@@ -151,14 +143,24 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
         }
     }
 
+    /** M is between A and B. */
+    private record Midpoint(String m, String a, String b) {
+        Midpoint swapped() {
+            return new Midpoint(m, b, a);
+        }
+    }
+
+    /** A point seen earlier under the same key, with its offset term. */
+    private record Seen(String name, Location off) {
+    }
+
     private static Set<Mapping> deriveRules(Set<Mapping> input) {
         var groups = new OffsetGroups();
-        var betweens = new ArrayList<String[]>();              // {M, A, B}
+        var midpoints = new ArrayList<Midpoint>();
         for (var m : input) {
             switch (m.locationInstruction()) {
                 case FromLocation f -> groups.union(m.name(), f.from(), new Location(f.dx(), f.dy()));
-                case BetweenLocation b ->
-                        betweens.add(new String[]{m.name(), b.between().first(), b.between().second()});
+                case BetweenLocation(UnorderedPair<String> p) -> midpoints.add(new Midpoint(m.name(), p.first(), p.second()));
                 default -> {
                 }
             }
@@ -168,43 +170,39 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
         boolean changed = true;
         while (changed) {
             changed = false;
-            var samePair = new HashMap<List<String>, Object[]>();   // rule 5: {M, s}
-            var sameMidEnd = new HashMap<List<String>, Object[]>(); // rule 6: {Y, k}
+            var samePair = new HashMap<UnorderedPair<String>, Seen>();   // rule 5
+            var sameMidEnd = new HashMap<List<String>, Seen>();          // rule 6
 
-            for (var t : betweens) {
-                String M = t[0], A = t[1], B = t[2];
-                var fM = groups.find(M);
-                var fA = groups.find(A);
-                var fB = groups.find(B);
+            for (var t : midpoints) {
+                var fM = groups.find(t.m());
+                var fA = groups.find(t.a());
+                var fB = groups.find(t.b());
 
                 // rule 3: A, B in one group  ->  M = A + (B - A)/2
                 if (fA.root().equals(fB.root()))
-                    changed |= link(groups, derived, M, A, half(fB.off().minus(fA.off())));
+                    changed |= link(groups, derived, t.m(), t.a(), half(fB.off().minus(fA.off())));
 
                 // rule 4: M in the group of A (or B)  ->  other end = A + 2(M - A)
                 if (fM.root().equals(fA.root()))
-                    changed |= link(groups, derived, B, A, fM.off().minus(fA.off()).times(2));
+                    changed |= link(groups, derived, t.b(), t.a(), fM.off().minus(fA.off()).times(2));
                 if (fM.root().equals(fB.root()))
-                    changed |= link(groups, derived, A, B, fM.off().minus(fB.off()).times(2));
+                    changed |= link(groups, derived, t.a(), t.b(), fM.off().minus(fB.off()).times(2));
 
                 // rule 5: same endpoint pair  ->  2M = rootA + rootB + s,  s = oA + oB
                 //   M - M2 = (s - s2)/2   (halve only the difference, so everything stays int)
-                var pair = fA.root().compareTo(fB.root()) <= 0
-                        ? List.of(fA.root(), fB.root()) : List.of(fB.root(), fA.root());
                 var s = fA.off().plus(fB.off());
-                var prev5 = samePair.putIfAbsent(pair, new Object[]{M, s});
+                var prev5 = samePair.putIfAbsent(UnorderedPair.of(fA.root(), fB.root()), new Seen(t.m(), s));
                 if (prev5 != null)
-                    changed |= link(groups, derived, M, (String) prev5[0], half(s.minus((Location) prev5[1])));
+                    changed |= link(groups, derived, t.m(), prev5.name(), half(s.minus(prev5.off())));
 
                 // rule 6: same midpoint + one shared endpoint
                 //   2M = X + Y  ->  Y = (2*rootM - rootX) + k,  k = 2*oM - oX
-                for (var xy : List.of(new String[]{A, B}, new String[]{B, A})) {
-                    var fX = groups.find(xy[0]);
-                    var key = List.of(fM.root(), fX.root());
+                for (var e : List.of(t, t.swapped())) {
+                    var fX = groups.find(e.a());
                     var k = fM.off().times(2).minus(fX.off());
-                    var prev6 = sameMidEnd.putIfAbsent(key, new Object[]{xy[1], k});
+                    var prev6 = sameMidEnd.putIfAbsent(List.of(fM.root(), fX.root()), new Seen(e.b(), k));
                     if (prev6 != null)
-                        changed |= link(groups, derived, xy[1], (String) prev6[0], k.minus((Location) prev6[1]));
+                        changed |= link(groups, derived, e.b(), prev6.name(), k.minus(prev6.off()));
                 }
             }
         }
