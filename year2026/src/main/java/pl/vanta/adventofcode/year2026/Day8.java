@@ -1,8 +1,10 @@
 package pl.vanta.adventofcode.year2026;
 
+import org.apache.commons.lang3.StringUtils;
 import pl.vanta.adventofcode.ParserSolver;
 
 import static java.lang.Integer.parseInt;
+import static org.apache.commons.lang3.StringUtils.*;
 import static pl.vanta.adventofcode.year2026.Day8.PasswordParams;
 
 public class Day8 implements ParserSolver<PasswordParams, String> {
@@ -21,14 +23,23 @@ public class Day8 implements ParserSolver<PasswordParams, String> {
 
         var seed = lines.get(0).replace("Seed: ", "");
         var start = lines.get(1).replace("Password start: ", "");
-        var length = lines.get(1).replace("Password length: ", "");
+        var length = lines.get(2).replace("Password length: ", "");
 
         return new PasswordParams(seed, parseInt(start), parseInt(length));
     }
 
     @Override
     public String solve(PasswordParams input) {
-        return "";
+        var sb = new StringBuilder(input.seed);
+
+        int step = 1;
+        while (sb.length() <= input.length + input.start) {
+            var copy = sb.substring(step - 1, step + step- 1);
+            sb.append(reverse(copy));
+            step++;
+        }
+
+        return sb.substring(input.start - 1, input.start + input.length - 1);
     }
 
     @Override

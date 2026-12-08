@@ -12,12 +12,12 @@ class Day8Spec extends BaseSpec2024 {
 
     @Override
     Object getRealAnswer1() {
-        new Location(19350, 11895)
+        'tpnvcjwbjtbvcjtp'
     }
 
     @Override
     Object getRealAnswer2() {
-        new Location(12949, 12233)
+        'bbb'
     }
 
     @Override
