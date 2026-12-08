@@ -26,7 +26,6 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
                 .map(s -> s.split(" is ", 2))
                 .map(a -> new Mapping(a[0].trim(), map(a[1].trim())))
                 .collect(toSet());
-
     }
 
     private static Day7.LocationInstruction map(String str) {
@@ -157,9 +156,11 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
         var betweens = new ArrayList<String[]>();              // {M, A, B}
         for (var m : input) {
             switch (m.locationInstruction()) {
-                case FromLocation f    -> groups.union(m.name(), f.from(), new Location(f.dx(), f.dy()));
-                case BetweenLocation b -> betweens.add(new String[]{m.name(), b.between().first(), b.between().second()});
-                default -> { }
+                case FromLocation f -> groups.union(m.name(), f.from(), new Location(f.dx(), f.dy()));
+                case BetweenLocation b ->
+                        betweens.add(new String[]{m.name(), b.between().first(), b.between().second()});
+                default -> {
+                }
             }
         }
 
@@ -172,7 +173,9 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
 
             for (var t : betweens) {
                 String M = t[0], A = t[1], B = t[2];
-                var fM = groups.find(M); var fA = groups.find(A); var fB = groups.find(B);
+                var fM = groups.find(M);
+                var fA = groups.find(A);
+                var fB = groups.find(B);
 
                 // rule 3: A, B in one group  ->  M = A + (B - A)/2
                 if (fA.root().equals(fB.root()))
@@ -208,7 +211,9 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
         return derived;
     }
 
-    /** Records a = b + d; if it is new, emits it as two From rules. */
+    /**
+     * Records a = b + d; if it is new, emits it as two From rules.
+     */
     private static boolean link(OffsetGroups g, Set<Mapping> out, String a, String b, Location d) {
         if (!g.union(a, b, d)) return false;
         out.add(new Mapping(a, new FromLocation(d.x(), d.y(), b)));
@@ -216,20 +221,27 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
         return true;
     }
 
-    /** Exact halving; an odd value would mean a point between grid cells. */
+    /**
+     * Exact halving; an odd value would mean a point between grid cells.
+     */
     private static Location half(Location d) {
         if (d.x() % 2 != 0 || d.y() % 2 != 0) throw new IllegalStateException("Odd offset: " + d);
         return new Location(d.x() / 2, d.y() / 2);
     }
 
-    /** Weighted union-find: each name = root + offset. */
+    /**
+     * Weighted union-find: each name = root + offset.
+     */
     static final class OffsetGroups {
-        record Found(String root, Location off) {}
+        record Found(String root, Location off) {
+        }
+
         private final Map<String, String> parent = new HashMap<>();
         private final Map<String, Location> offset = new HashMap<>();   // name = parent + offset
 
         Found find(String v) {
-            parent.putIfAbsent(v, v); offset.putIfAbsent(v, Location.ZERO);
+            parent.putIfAbsent(v, v);
+            offset.putIfAbsent(v, Location.ZERO);
             var p = parent.get(v);
             if (p.equals(v)) return new Found(v, Location.ZERO);
             var f = find(p);
@@ -238,9 +250,12 @@ public class Day7 implements ParserSolver<Set<Day7.Mapping>, Location> {
             return new Found(f.root(), offset.get(v));
         }
 
-        /** a = b + d. Returns false if already known (throws if contradictory). */
+        /**
+         * a = b + d. Returns false if already known (throws if contradictory).
+         */
         boolean union(String a, String b, Location d) {
-            var fa = find(a); var fb = find(b);
+            var fa = find(a);
+            var fb = find(b);
             if (fa.root().equals(fb.root())) {
                 if (!fa.off().equals(fb.off().plus(d)))
                     throw new IllegalStateException("Contradiction: " + a + " vs " + b);
