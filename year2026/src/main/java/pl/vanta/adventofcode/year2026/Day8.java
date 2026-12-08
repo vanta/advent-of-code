@@ -1,17 +1,12 @@
 package pl.vanta.adventofcode.year2026;
 
-import org.apache.commons.lang3.StringUtils;
 import pl.vanta.adventofcode.ParserSolver;
 
 import static java.lang.Integer.parseInt;
-import static org.apache.commons.lang3.StringUtils.*;
+import static org.apache.commons.lang3.StringUtils.reverse;
 import static pl.vanta.adventofcode.year2026.Day8.PasswordParams;
 
 public class Day8 implements ParserSolver<PasswordParams, String> {
-
-    private static final String SHOVEL = "SHOVEL";
-    private static final String X = "X";
-
     @Override
     public int getDayNumber() {
         return 8;
@@ -34,7 +29,7 @@ public class Day8 implements ParserSolver<PasswordParams, String> {
 
         int step = 1;
         while (sb.length() <= input.length + input.start) {
-            var copy = sb.substring(step - 1, step + step- 1);
+            var copy = sb.substring(step - 1, step + step - 1);
             sb.append(reverse(copy));
             step++;
         }
