@@ -5,6 +5,8 @@ import java.util.Set;
 import static java.lang.Math.abs;
 
 public record Location(int x, int y) {
+    public static final Location ZERO = new Location(0, 0);
+
     public Location up() {
         return new Location(x - 1, y);
     }
@@ -31,6 +33,14 @@ public record Location(int x, int y) {
 
     public Location move(int dx, int dy) {
         return new Location(x + dx, y + dy);
+    }
+
+    public Location plus(Location l) {
+        return new Location(x + l.x, y + l.y);
+    }
+
+    public Location minus(Location l) {
+        return new Location(x - l.x, y - l.y);
     }
 
     public Location teleport(int sizeX, int sizeY) {
@@ -94,4 +104,7 @@ public record Location(int x, int y) {
         return "(" + x + "," + y + ")";
     }
 
+    public Location times(int i) {
+        return new  Location(x * i, y * i);
+    }
 }
