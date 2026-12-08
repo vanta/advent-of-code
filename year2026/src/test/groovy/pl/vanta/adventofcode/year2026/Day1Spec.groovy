@@ -1,9 +1,10 @@
 package pl.vanta.adventofcode.year2026
 
-import pl.vanta.adventofcode.BaseSpec2024
+
+import pl.vanta.adventofcode.BaseSpec2026
 import pl.vanta.adventofcode.ParserSolver
 
-class Day1Spec extends BaseSpec2024 {
+class Day1Spec extends BaseSpec2026 {
     @Override
     ParserSolver getParserSolver() {
         new Day1()

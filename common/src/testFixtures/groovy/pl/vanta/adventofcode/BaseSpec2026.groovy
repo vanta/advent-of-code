@@ -4,7 +4,9 @@ import spock.lang.IgnoreIf
 import spock.lang.Specification
 
 abstract class BaseSpec2026 extends Specification {
-    abstract int getYear()
+    int getYear() {
+        2026
+    }
 
     abstract ParserSolverGeneric getParserSolver()
 

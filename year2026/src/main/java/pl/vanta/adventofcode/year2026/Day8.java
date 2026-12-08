@@ -7,6 +7,8 @@ import static org.apache.commons.lang3.StringUtils.reverse;
 import static pl.vanta.adventofcode.year2026.Day8.PasswordParams;
 
 public class Day8 implements ParserSolver<PasswordParams, String> {
+    public static final long OFFSET = 100_000_000_000_000L;
+
     @Override
     public int getDayNumber() {
         return 8;
@@ -39,7 +41,18 @@ public class Day8 implements ParserSolver<PasswordParams, String> {
 
     @Override
     public String solve2(PasswordParams input) {
-        return "";
+        var newInput = new PasswordParams(input.seed, input.start + OFFSET, input.length);
+
+        var sb = new StringBuilder(input.seed);
+
+        int step = 1;
+        while (sb.length() <= input.length + input.start) {
+            var copy = sb.substring(step - 1, step + step - 1);
+            sb.append(reverse(copy));
+            step++;
+        }
+
+        return sb.substring(input.start - 1, input.start + input.length - 1);
     }
 
     public record PasswordParams(String seed, int start, int length) {
