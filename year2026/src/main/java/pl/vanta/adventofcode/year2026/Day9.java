@@ -22,10 +22,10 @@ public class Day9 implements ParserSolver<char[][], Long> {
     private static final String CONNECTED_FROM_LEFT = "-7J";
     private static final String CONNECTED_FROM_RIGHT = "-FL";
 
-    private static final String NOT_CONNECTED_FROM_TOP = "-F7";
-    private static final String NOT_CONNECTED_FROM_BOTTOM = "-LJ";
-    private static final String NOT_CONNECTED_FROM_LEFT = "|FL";
-    private static final String NOT_CONNECTED_FROM_RIGHT = "|J7";
+    private static final String NOT_CONNECTED_FROM_TOP = "-F7#";
+    private static final String NOT_CONNECTED_FROM_BOTTOM = "-LJ#";
+    private static final String NOT_CONNECTED_FROM_LEFT = "|FL#";
+    private static final String NOT_CONNECTED_FROM_RIGHT = "|J7#";
 
 
     @Override
@@ -164,8 +164,6 @@ public class Day9 implements ParserSolver<char[][], Long> {
 
         return ((contains(CONNECTED_FROM_RIGHT, left)) && (contains(CONNECTED_FROM_LEFT, right)))
                 || ((contains(NOT_CONNECTED_FROM_TOP, bottom) && contains(NOT_CONNECTED_FROM_BOTTOM, top)))
-//                || ((contains(CONNECTED_FROM_RIGHT, left)) && (contains(NOT_CONNECTED_FROM_TOP, bottom)))
-//                || ((contains(CONNECTED_FROM_LEFT, right)) && (contains(NOT_CONNECTED_FROM_BOTTOM, top)))
                 ;
     }
 
