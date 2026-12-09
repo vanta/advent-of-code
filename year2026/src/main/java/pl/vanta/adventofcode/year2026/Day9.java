@@ -91,6 +91,10 @@ public class Day9 implements ParserSolver<char[][], Long> {
             return 'L';
         } else if (isBottomRight(row, col, input)) {
             return 'J';
+        } else if (isHorizontal(row, col, input)) {
+            return '-';
+        } else if (isVertical(row, col, input)) {
+            return '|';
         } else {
             return '.';
         }
@@ -122,6 +126,20 @@ public class Day9 implements ParserSolver<char[][], Long> {
         char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
 
         return (bottom == '#' || bottom == '7' || bottom == 'F') && (right == '#' || right == 'L' || right == 'F');
+    }
+
+    private static boolean isHorizontal(int row, int col, char[][] c) {
+        char left = col == 0 ? '#' : c[row][col - 1];
+        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
+
+        return (left == 'F' || left == 'L') && (right == '7' || right == 'J');
+    }
+
+    private static boolean isVertical(int row, int col, char[][] c) {
+        char top = row == 0 ? '#' : c[row - 1][col];
+        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
+
+        return (bottom == 'J' || bottom == 'L') && (top == 'F' || top == '7');
     }
 
     @Override
