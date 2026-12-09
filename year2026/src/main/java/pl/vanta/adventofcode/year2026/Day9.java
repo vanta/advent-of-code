@@ -2,9 +2,7 @@ package pl.vanta.adventofcode.year2026;
 
 import pl.vanta.adventofcode.ParserSolver;
 
-import java.util.List;
-
-public class Day9 implements ParserSolver<List<String>, Long> {
+public class Day9 implements ParserSolver<char[][], Long> {
 
     @Override
     public int getDayNumber() {
@@ -12,17 +10,19 @@ public class Day9 implements ParserSolver<List<String>, Long> {
     }
 
     @Override
-    public List<String> parse(String input) {
-        return input.lines().toList();
+    public char[][] parse(String input) {
+        return input.lines()
+                .map(String::toCharArray)
+                .toArray(char[][]::new);
     }
 
     @Override
-    public Long solve(List<String> input) {
+    public Long solve(char[][] input) {
         return 0L;
     }
 
     @Override
-    public Long solve2(List<String> input) {
+    public Long solve2(char[][] input) {
         return 0L;
     }
 }
