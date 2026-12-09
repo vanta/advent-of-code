@@ -2,19 +2,8 @@ package pl.vanta.adventofcode.year2026;
 
 import pl.vanta.adventofcode.ParserSolver;
 
-import java.util.Map;
-
 public class Day9 implements ParserSolver<char[][], Long> {
 
-    private static final char OBSTRUCTION = '#';
-    private static final Map<Character, Integer> PRINT_TIMES = Map.of(
-            '|', 2,
-            '-', 3,
-            'F', 5,
-            '7', 7,
-            'L', 11,
-            'J', 13
-    );
     private static final char DAMAGED = '.';
 
     private static final String CONNECTED_FROM_TOP = "|LJ";
@@ -43,20 +32,9 @@ public class Day9 implements ParserSolver<char[][], Long> {
     @Override
     public Long solve(char[][] input) {
         do {
-            print(input);
         } while (fixMainboard(input));
 
         return calculateTime(input);
-    }
-
-    private void print(char[][] input) {
-        for (char[] row : input) {
-            for (char character : row) {
-                System.out.print(character);
-            }
-            System.out.print("\n");
-        }
-        System.out.println("-------------------------------------");
     }
 
     private boolean fixMainboard(char[][] input) {
@@ -77,21 +55,28 @@ public class Day9 implements ParserSolver<char[][], Long> {
         return changed;
     }
 
-    private long calculateTime(char[][] input) {
+    private static long calculateTime(char[][] input) {
         long result = 0;
 
         for (int row = 0; row < input.length; row++) {
             for (int col = 0; col < input[row].length; col++) {
-                char key = input[row][col];
-                if (key != OBSTRUCTION) {
-                    long positionFactor = 1L + (1_000L * col) + row;
-                    int orDefault = PRINT_TIMES.getOrDefault(key, 0);
-                    result += orDefault * positionFactor;
-                }
+                result += printTime(input[row][col]) * (1L + 1_000L * col + row);
             }
         }
 
         return result;
+    }
+
+    private static int printTime(char c) {
+        return switch (c) {
+            case '|' -> 2;
+            case '-' -> 3;
+            case 'F' -> 5;
+            case '7' -> 7;
+            case 'L' -> 11;
+            case 'J' -> 13;
+            default -> 0;
+        };
     }
 
     static char getFix(char[][] c, int row, int col) {
