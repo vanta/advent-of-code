@@ -162,8 +162,11 @@ public class Day9 implements ParserSolver<char[][], Long> {
         char left = col == 0 ? '#' : c[row][col - 1];
         char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
 
-        return ((left == '-' || left == 'F' || left == 'L') && (right == '-' || right == '7' || right == 'J'))
-                || ((contains(NOT_CONNECTED_FROM_TOP, bottom) && contains(NOT_CONNECTED_FROM_BOTTOM, top)));
+        return ((contains(CONNECTED_FROM_RIGHT, left)) && (contains(CONNECTED_FROM_LEFT, right)))
+                || ((contains(NOT_CONNECTED_FROM_TOP, bottom) && contains(NOT_CONNECTED_FROM_BOTTOM, top)))
+//                || ((contains(CONNECTED_FROM_RIGHT, left)) && (contains(NOT_CONNECTED_FROM_TOP, bottom)))
+//                || ((contains(CONNECTED_FROM_LEFT, right)) && (contains(NOT_CONNECTED_FROM_BOTTOM, top)))
+                ;
     }
 
     private static boolean isVertical(int row, int col, char[][] c) {
@@ -172,7 +175,7 @@ public class Day9 implements ParserSolver<char[][], Long> {
         char left = col == 0 ? '#' : c[row][col - 1];
         char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
 
-        return ((bottom == '|' || bottom == 'J' || bottom == 'L') && (top == '|' || top == 'F' || top == '7'))
+        return ((contains(CONNECTED_FROM_TOP, bottom)) && (contains(CONNECTED_FROM_BOTTOM, top)))
                 || ((contains(NOT_CONNECTED_FROM_LEFT, right) && contains(NOT_CONNECTED_FROM_RIGHT, left)));
     }
 
