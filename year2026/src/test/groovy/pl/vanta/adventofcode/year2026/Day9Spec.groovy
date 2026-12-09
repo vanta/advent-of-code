@@ -1,8 +1,9 @@
 package pl.vanta.adventofcode.year2026
 
-
 import pl.vanta.adventofcode.BaseSpec2026
 import pl.vanta.adventofcode.ParserSolver
+
+import static pl.vanta.adventofcode.year2026.Day9.getFix
 
 class Day9Spec extends BaseSpec2026 {
     @Override
@@ -12,7 +13,7 @@ class Day9Spec extends BaseSpec2026 {
 
     @Override
     Object getRealAnswer1() {
-        -1
+        8033657479
     }
 
     @Override
@@ -37,5 +38,65 @@ class Day9Spec extends BaseSpec2026 {
         [
                 [result: -1],
         ]
+    }
+
+    def 'should return "F" char'() {
+        expect:
+        getFix(produce(t, b, l, r), 1, 1) == 'F' as char
+
+        where:
+        t   | b   | l   | r
+        '-' | '.' | '|' | '.'
+        'L' | '.' | '|' | '.'
+        'J' | '.' | '|' | '.'
+        '-' | '.' | 'J' | '.'
+        'L' | '.' | 'J' | '.'
+        'J' | '.' | 'J' | '.'
+        '-' | '.' | '7' | '.'
+        'L' | '.' | '7' | '.'
+        'J' | '.' | '7' | '.'
+        '.' | '|' | '.' | '-'
+        '.' | '|' | '.' | '7'
+        '.' | '|' | '.' | 'J'
+        '.' | 'L' | '.' | '-'
+        '.' | 'L' | '.' | '7'
+        '.' | 'L' | '.' | 'J'
+        '.' | 'J' | '.' | '-'
+        '.' | 'J' | '.' | '7'
+        '.' | 'J' | '.' | 'J'
+    }
+    def 'should return "7" char'() {
+        expect:
+        getFix(produce(t, b, l, r), 1, 1) == '7' as char
+
+        where:
+        t   | b   | r   | l
+        '-' | '.' | '|' | '.'
+        'L' | '.' | '|' | '.'
+        'J' | '.' | '|' | '.'
+        '-' | '.' | 'F' | '.'
+        'L' | '.' | 'F' | '.'
+        'J' | '.' | 'F' | '.'
+        '-' | '.' | 'L' | '.'
+        'L' | '.' | 'L' | '.'
+        'J' | '.' | 'L' | '.'
+        '.' | '|' | '.' | '-'
+        '.' | '|' | '.' | 'F'
+        '.' | '|' | '.' | 'L'
+        '.' | 'L' | '.' | '-'
+        '.' | 'L' | '.' | 'F'
+        '.' | 'L' | '.' | 'L'
+        '.' | 'J' | '.' | '-'
+        '.' | 'J' | '.' | 'F'
+        '.' | 'J' | '.' | 'L'
+    }
+
+    static char[][] produce(t, b, l, r) {
+        var chars = new char[3][3]
+        chars[0][1] = t
+        chars[2][1] = b
+        chars[1][0] = l
+        chars[1][2] = r
+        return chars
     }
 }

@@ -64,7 +64,7 @@ public class Day9 implements ParserSolver<char[][], Long> {
         for (int row = 0; row < input.length; row++) {
             for (int col = 0; col < input[row].length; col++) {
                 if (input[row][col] == DAMAGED) {
-                    var newChar = getPosition(input, row, col);
+                    var newChar = getFix(input, row, col);
 
                     if (newChar != DAMAGED) {
                         input[row][col] = newChar;
@@ -94,7 +94,7 @@ public class Day9 implements ParserSolver<char[][], Long> {
         return result;
     }
 
-    private char getPosition(char[][] c, int row, int col) {
+    static char getFix(char[][] c, int row, int col) {
         char top = row == 0 ? '#' : c[row - 1][col];
         char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
         char left = col == 0 ? '#' : c[row][col - 1];
@@ -123,28 +123,35 @@ public class Day9 implements ParserSolver<char[][], Long> {
 
     private static boolean isTopLeft(char top, char bottom, char left, char right) {
         return ((top == '#' || top == 'L' || top == 'J') && (left == '#' || left == 'J' || left == '7'))
-                || (contains(CONNECTED_FROM_TOP, bottom) && contains(CONNECTED_FROM_LEFT, right));
+                || (contains(CONNECTED_FROM_TOP, bottom) && contains(CONNECTED_FROM_LEFT, right))
+                || ((contains(NOT_CONNECTED_FROM_BOTTOM, top)) && (contains(NOT_CONNECTED_FROM_RIGHT, left)))
+                ;
     }
 
-    private boolean isTopRight(char top, char bottom, char left, char right) {
+    private static boolean isTopRight(char top, char bottom, char left, char right) {
         return ((top == '#' || top == 'L' || top == 'J') && (right == '#' || right == 'L' || right == 'F'))
-                || (contains(CONNECTED_FROM_TOP, bottom) && contains(CONNECTED_FROM_RIGHT, left));
+                || (contains(CONNECTED_FROM_TOP, bottom) && contains(CONNECTED_FROM_RIGHT, left))
+                || ((contains(NOT_CONNECTED_FROM_BOTTOM, top)) && (contains(NOT_CONNECTED_FROM_LEFT, right)))
+                ;
     }
 
-    private boolean isBottomLeft(char top, char bottom, char left, char right) {
+    private static boolean isBottomLeft(char top, char bottom, char left, char right) {
         return ((bottom == '#' || bottom == '7' || bottom == 'F') && (left == '#' || left == 'J' || left == '7'))
-                || (contains(CONNECTED_FROM_BOTTOM, top) && contains(CONNECTED_FROM_LEFT, right));
+                || (contains(CONNECTED_FROM_BOTTOM, top) && contains(CONNECTED_FROM_LEFT, right))
+                || ((contains(NOT_CONNECTED_FROM_TOP, bottom)) && (contains(NOT_CONNECTED_FROM_RIGHT, left)))
+                ;
     }
 
     private static boolean isBottomRight(char top, char bottom, char left, char right) {
         return ((bottom == '#' || bottom == '7' || bottom == 'F') && (right == '#' || right == 'L' || right == 'F'))
-                || (contains(CONNECTED_FROM_BOTTOM, top) && contains(CONNECTED_FROM_RIGHT, left));
+                || (contains(CONNECTED_FROM_BOTTOM, top) && contains(CONNECTED_FROM_RIGHT, left))
+                || ((contains(NOT_CONNECTED_FROM_TOP, bottom)) && (contains(NOT_CONNECTED_FROM_LEFT, right)))
+                ;
     }
 
     private static boolean isHorizontal(char top, char bottom, char left, char right) {
         return ((contains(CONNECTED_FROM_RIGHT, left)) && (contains(CONNECTED_FROM_LEFT, right)))
-                || ((contains(NOT_CONNECTED_FROM_TOP, bottom) && contains(NOT_CONNECTED_FROM_BOTTOM, top)))
-                ;
+                || ((contains(NOT_CONNECTED_FROM_TOP, bottom) && contains(NOT_CONNECTED_FROM_BOTTOM, top)));
     }
 
     private static boolean isVertical(char top, char bottom, char left, char right) {
