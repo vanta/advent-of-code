@@ -25,6 +25,7 @@ class Day9Spec extends BaseSpec2026 {
         [
                 [result: 290521],
                 [result: 50104, suffix: '-tiny'],
+                [result: 50104, suffix: '-tiny-empty'],
                 [result: 1853455, suffix: '-large'],
                 [result: 13, suffix: '-top-left'],
                 [result: 26338, suffix: '-bottom-right'],

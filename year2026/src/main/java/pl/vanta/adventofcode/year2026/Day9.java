@@ -15,6 +15,7 @@ public class Day9 implements ParserSolver<char[][], Long> {
             'L', 11,
             'J', 13
     );
+    private static final char DAMAGED = '.';
 
     @Override
     public int getDayNumber() {
@@ -30,10 +31,41 @@ public class Day9 implements ParserSolver<char[][], Long> {
 
     @Override
     public Long solve(char[][] input) {
+        do {
+            print(input);
+        } while (fixMainboard(input));
+
         return calculateTime(input);
     }
 
-    long calculateTime(char[][] input) {
+    private void print(char[][] input) {
+        for (char[] row : input) {
+            for (char character : row) {
+                System.out.print(character);
+            }
+            System.out.print("\n");
+        }
+    }
+
+    private boolean fixMainboard(char[][] input) {
+        var changed = false;
+        for (int row = 0; row < input.length; row++) {
+            for (int col = 0; col < input[row].length; col++) {
+                if (input[row][col] == DAMAGED) {
+                    var newChar = getPosition(input, row, col);
+
+                    if (newChar != DAMAGED) {
+                        input[row][col] = newChar;
+                        changed = true;
+                    }
+
+                }
+            }
+        }
+        return changed;
+    }
+
+    private long calculateTime(char[][] input) {
         long result = 0;
 
         for (int row = 0; row < input.length; row++) {
@@ -43,7 +75,6 @@ public class Day9 implements ParserSolver<char[][], Long> {
                     long positionFactor = 1L + (1_000L * col) + row;
                     int orDefault = PRINT_TIMES.getOrDefault(key, 0);
                     result += orDefault * positionFactor;
-                    System.out.println("Position is: x=" + row + ", y=" + col + ", key=" + key + ", result is " + result);
                 }
             }
         }
@@ -51,8 +82,51 @@ public class Day9 implements ParserSolver<char[][], Long> {
         return result;
     }
 
+    private char getPosition(char[][] input, int row, int col) {
+        if (isTopLeft(row, col, input)) {
+            return 'F';
+        } else if (isTopRight(row, col, input)) {
+            return '7';
+        } else if (isBottomLeft(row, col, input)) {
+            return 'L';
+        } else if (isBottomRight(row, col, input)) {
+            return 'J';
+        } else {
+            return '.';
+        }
+    }
+
+    private static boolean isTopLeft(int row, int col, char[][] c) {
+        char top = row == 0 ? '#' : c[row - 1][col];
+        char left = col == 0 ? '#' : c[row][col - 1];
+
+        return (top == '#' || top == 'L' || top == 'J') && (left == '#' || left == 'J' || left == '7');
+    }
+
+    private boolean isTopRight(int row, int col, char[][] c) {
+        char top = row == 0 ? '#' : c[row - 1][col];
+        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
+
+        return (top == '#' || top == 'L' || top == 'J') && (right == '#' || right == 'L' || right == 'F');
+    }
+
+    private boolean isBottomLeft(int row, int col, char[][] c) {
+        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
+        char left = col == 0 ? '#' : c[row][col - 1];
+
+        return (bottom == '#' || bottom == '7' || bottom == 'F') && (left == '#' || left == 'J' || left == '7');
+    }
+
+    private static boolean isBottomRight(int row, int col, char[][] c) {
+        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
+        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
+
+        return (bottom == '#' || bottom == '7' || bottom == 'F') && (right == '#' || right == 'L' || right == 'F');
+    }
+
     @Override
     public Long solve2(char[][] input) {
         return 0L;
     }
+
 }
