@@ -94,18 +94,23 @@ public class Day9 implements ParserSolver<char[][], Long> {
         return result;
     }
 
-    private char getPosition(char[][] input, int row, int col) {
-        if (isTopLeft(row, col, input)) {
+    private char getPosition(char[][] c, int row, int col) {
+        char top = row == 0 ? '#' : c[row - 1][col];
+        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
+        char left = col == 0 ? '#' : c[row][col - 1];
+        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
+
+        if (isTopLeft(top, bottom, left, right)) {
             return 'F';
-        } else if (isTopRight(row, col, input)) {
+        } else if (isTopRight(top, bottom, left, right)) {
             return '7';
-        } else if (isBottomLeft(row, col, input)) {
+        } else if (isBottomLeft(top, bottom, left, right)) {
             return 'L';
-        } else if (isBottomRight(row, col, input)) {
+        } else if (isBottomRight(top, bottom, left, right)) {
             return 'J';
-        } else if (isHorizontal(row, col, input)) {
+        } else if (isHorizontal(top, bottom, left, right)) {
             return '-';
-        } else if (isVertical(row, col, input)) {
+        } else if (isVertical(top, bottom, left, right)) {
             return '|';
         } else {
             return '.';
@@ -116,63 +121,33 @@ public class Day9 implements ParserSolver<char[][], Long> {
         return s.indexOf(c) >= 0;
     }
 
-    private static boolean isTopLeft(int row, int col, char[][] c) {
-        char top = row == 0 ? '#' : c[row - 1][col];
-        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
-        char left = col == 0 ? '#' : c[row][col - 1];
-        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
-
+    private static boolean isTopLeft(char top, char bottom, char left, char right) {
         return ((top == '#' || top == 'L' || top == 'J') && (left == '#' || left == 'J' || left == '7'))
                 || (contains(CONNECTED_FROM_TOP, bottom) && contains(CONNECTED_FROM_LEFT, right));
     }
 
-    private boolean isTopRight(int row, int col, char[][] c) {
-        char top = row == 0 ? '#' : c[row - 1][col];
-        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
-        char left = col == 0 ? '#' : c[row][col - 1];
-        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
-
+    private boolean isTopRight(char top, char bottom, char left, char right) {
         return ((top == '#' || top == 'L' || top == 'J') && (right == '#' || right == 'L' || right == 'F'))
                 || (contains(CONNECTED_FROM_TOP, bottom) && contains(CONNECTED_FROM_RIGHT, left));
     }
 
-    private boolean isBottomLeft(int row, int col, char[][] c) {
-        char top = row == 0 ? '#' : c[row - 1][col];
-        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
-        char left = col == 0 ? '#' : c[row][col - 1];
-        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
-
+    private boolean isBottomLeft(char top, char bottom, char left, char right) {
         return ((bottom == '#' || bottom == '7' || bottom == 'F') && (left == '#' || left == 'J' || left == '7'))
                 || (contains(CONNECTED_FROM_BOTTOM, top) && contains(CONNECTED_FROM_LEFT, right));
     }
 
-    private static boolean isBottomRight(int row, int col, char[][] c) {
-        char top = row == 0 ? '#' : c[row - 1][col];
-        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
-        char left = col == 0 ? '#' : c[row][col - 1];
-        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
-
+    private static boolean isBottomRight(char top, char bottom, char left, char right) {
         return ((bottom == '#' || bottom == '7' || bottom == 'F') && (right == '#' || right == 'L' || right == 'F'))
                 || (contains(CONNECTED_FROM_BOTTOM, top) && contains(CONNECTED_FROM_RIGHT, left));
     }
 
-    private static boolean isHorizontal(int row, int col, char[][] c) {
-        char top = row == 0 ? '#' : c[row - 1][col];
-        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
-        char left = col == 0 ? '#' : c[row][col - 1];
-        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
-
+    private static boolean isHorizontal(char top, char bottom, char left, char right) {
         return ((contains(CONNECTED_FROM_RIGHT, left)) && (contains(CONNECTED_FROM_LEFT, right)))
                 || ((contains(NOT_CONNECTED_FROM_TOP, bottom) && contains(NOT_CONNECTED_FROM_BOTTOM, top)))
                 ;
     }
 
-    private static boolean isVertical(int row, int col, char[][] c) {
-        char top = row == 0 ? '#' : c[row - 1][col];
-        char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
-        char left = col == 0 ? '#' : c[row][col - 1];
-        char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
-
+    private static boolean isVertical(char top, char bottom, char left, char right) {
         return ((contains(CONNECTED_FROM_TOP, bottom)) && (contains(CONNECTED_FROM_BOTTOM, top)))
                 || ((contains(NOT_CONNECTED_FROM_LEFT, right) && contains(NOT_CONNECTED_FROM_RIGHT, left)));
     }
