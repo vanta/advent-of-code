@@ -45,6 +45,7 @@ public class Day9 implements ParserSolver<char[][], Long> {
             }
             System.out.print("\n");
         }
+        System.out.println("-------------------------------------");
     }
 
     private boolean fixMainboard(char[][] input) {
@@ -132,14 +133,14 @@ public class Day9 implements ParserSolver<char[][], Long> {
         char left = col == 0 ? '#' : c[row][col - 1];
         char right = col == c[0].length - 1 ? '#' : c[row][col + 1];
 
-        return (left == 'F' || left == 'L') && (right == '7' || right == 'J');
+        return (left == '-' || left == 'F' || left == 'L') && (right == '-' || right == '7' || right == 'J');
     }
 
     private static boolean isVertical(int row, int col, char[][] c) {
         char top = row == 0 ? '#' : c[row - 1][col];
         char bottom = row == c.length - 1 ? '#' : c[row + 1][col];
 
-        return (bottom == 'J' || bottom == 'L') && (top == 'F' || top == '7');
+        return (bottom == '|' || bottom == 'J' || bottom == 'L') && (top == '|' || top == 'F' || top == '7');
     }
 
     @Override
