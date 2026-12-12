@@ -36,7 +36,8 @@ class Day9Spec extends BaseSpec2026 {
     @Override
     List<Map> getTestData2() {
         [
-                [result: -1],
+                [result: 662985],
+                [result: 2663193, suffix: '-large'],
         ]
     }
 
