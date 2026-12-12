@@ -30,7 +30,7 @@ class Day11Spec extends BaseSpec2026 {
     @Override
     List<Map> getTestData2() {
         [
-                [result: -1],
+                [result: 40],
         ]
     }
 }
