@@ -3,11 +3,10 @@ package pl.vanta.adventofcode.year2026;
 import pl.vanta.adventofcode.ParserSolver;
 
 import java.util.List;
-import java.util.function.Predicate;
 
-import static java.lang.Long.parseLong;
+import static java.lang.Long.*;
 
-public class Day11 implements ParserSolver<List<Day11.Acc>, Long> {
+public class Day11 implements ParserSolver<List<Day11.Op>, Long> {
 
     private static final long ID = 2026;
 
@@ -17,80 +16,54 @@ public class Day11 implements ParserSolver<List<Day11.Acc>, Long> {
     }
 
     @Override
-    public List<Day11.Acc> parse(String input) {
+    public List<Op> parse(String input) {
         return input.lines()
-                .map(s -> s.substring(6))
-                .map(this::map)
+                .map(Day11::parseLine)
                 .toList();
     }
 
-    private Acc map(String s) {
-        var a = s.trim().split(" ");
+    private static Op parseLine(String line) {
+        var a = line.substring(6).trim().split(" ");
 
-        if ("acc".equals(a[0])) {
-            return new AddAcc(parseLong(a[2]), extractCondition(a));
-        } else {
-            return new SubAcc(parseLong(a[0]), extractCondition(a));
-        }
-    }
+        boolean add = "acc".equals(a[0]);
+        long x = parseLong(add ? a[2] : a[0]);
+        long sign = add ? 1 : -1;
 
-    private Predicate<Long> extractCondition(String[] a) {
+        long min = MIN_VALUE;
+        long max = MAX_VALUE;
         if (a.length > 3) {
+            long t = parseLong(a[6]);
             if (">".equals(a[5])) {
-                return (Long l) -> l > parseLong(a[6]);
+                min = t + 1;
             } else {
-                return (Long l) -> l < parseLong(a[6]);
+                max = t - 1;
             }
         }
 
-        return (Long _) -> true;
+        return new Op(x, sign, min, max);
     }
 
     @Override
-    public Long solve(List<Day11.Acc> input) {
-        long result = ID;
+    public Long solve(List<Op> input) {
+        long acc = ID;
 
-        for (Day11.Acc acc : input) {
-            if (acc.shouldApply(result)) {
-                result = acc.calc(result);
-            }
+        for (Op op : input) {
+            acc = op.apply(acc);
         }
 
-        return result;
+        return acc;
     }
 
     @Override
-    public Long solve2(List<Day11.Acc> input) {
+    public Long solve2(List<Op> input) {
         return 0L;
     }
 
-    public interface Acc {
-        long calc(long acc);
-
-        boolean shouldApply(long acc);
-    }
-
-    public record AddAcc(long x, Predicate<Long> cond) implements Acc {
-        @Override
-        public long calc(long acc) {
-            return acc + x;
-        }
-
-        @Override
-        public boolean shouldApply(long acc) {
-            return cond.test(acc);
-        }
-    }
-
-    public record SubAcc(long x, Predicate<Long> cond) implements Acc {
-        @Override
-        public long calc(long acc) {
-            return x - acc;
-        }
-
-        @Override
-        public boolean shouldApply(long acc) {
-            return cond.test(acc);
+    public record Op(long x, long sign, long min, long max) {
+        long apply(long acc) {
+            return acc >= min && acc <= max
+                    ? x + sign * acc
+                    : acc;
         }
     }
 }
