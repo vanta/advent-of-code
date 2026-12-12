@@ -63,4 +63,6 @@ public class Day12 implements ParserSolver<List<Day12.Room>, Long> {
 
     public record Room(char name, char[][] recursive, boolean[][] mundane) {
     }
+
+    public record RoomDistances(char name, int td, int lr, int tl, int tr, int bl, int br) {}
 }
