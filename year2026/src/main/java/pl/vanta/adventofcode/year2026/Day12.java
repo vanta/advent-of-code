@@ -6,7 +6,6 @@ import pl.vanta.adventofcode.ParserSolver;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Queue;
 import java.util.stream.Collectors;
 
 import static java.util.stream.Gatherers.windowFixed;
@@ -88,7 +87,7 @@ public class Day12 implements ParserSolver<List<Day12.Room>, Long> {
     }
 
     private int dist(boolean[][] room, Location from, Location to) {
-        Queue<Location> queue = new LinkedList<>();
+        var queue = new LinkedList<Location>();
         queue.add(from);
 
         int[][] dist = emptyDist(room.length, room[0].length);

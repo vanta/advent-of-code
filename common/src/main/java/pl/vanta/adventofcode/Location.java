@@ -30,8 +30,8 @@ public record Location(int x, int y) {
 
     public Set<Location> neighboursWithinRange(int sizeX, int sizeY) {
         return Set.of(up(), down(), left(), right()).stream()
-                .filter(n -> n.x() > 0)
-                .filter(n -> n.y() > 0)
+                .filter(n -> n.x() >= 0)
+                .filter(n -> n.y() >= 0)
                 .filter(neighbour -> neighbour.x() < sizeX)
                 .filter(neighbour -> neighbour.y() < sizeY)
                 .collect(toSet());
