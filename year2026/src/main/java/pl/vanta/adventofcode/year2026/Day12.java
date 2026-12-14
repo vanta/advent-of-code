@@ -6,6 +6,7 @@ import pl.vanta.adventofcode.ParserSolver;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 
 import static java.util.function.Function.identity;
 import static java.util.stream.Collectors.toMap;
@@ -60,13 +61,39 @@ public class Day12 implements ParserSolver<List<Day12.Room>, Long> {
     public Long solve(List<Day12.Room> input) {
         var roomMetrics = input.stream()
                 .map(this::map)
-                .collect(toMap(
-                        RoomMetrics::name,
-                        identity()
-                ));
+                .collect(toMap(RoomMetrics::name, identity()));
 
+        var roomTemplates = input.stream()
+                .collect(toMap(Room::name, Room::recursive));
+
+        char[][] start = roomTemplates.get('T');
+        var roomsExpanded = start;
+
+        for(int x = 0; x < 8; x++) {
+            roomsExpanded = expand(roomsExpanded, roomTemplates, start.length);
+        }
 
         return 0L;
+    }
+
+    private char[][] expand(char[][] template, Map<Character, char[][]> roomTemplates, int size) {
+        var result = new char[template.length * size][template[0].length * size];
+
+        for (int i = 0; i < template.length; i++) {
+            for (int j = 0; j < template[0].length; j++) {
+                var t = template[i][j];
+
+                var templateToPut = roomTemplates.get(t);
+
+                for (int k = 0; k < size; k++) {
+                    for (int l = 0; l < size; l++) {
+                        result[i * size + k][j * size + l] = templateToPut[k][l];
+                    }
+                }
+            }
+        }
+
+        return result;
     }
 
     private RoomMetrics map(Room room) {
