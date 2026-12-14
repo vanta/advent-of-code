@@ -3,6 +3,7 @@ package pl.vanta.adventofcode;
 import java.util.Set;
 
 import static java.lang.Math.abs;
+import static java.util.stream.Collectors.toSet;
 
 public record Location(int x, int y) {
     public static final Location ZERO = new Location(0, 0);
@@ -25,6 +26,15 @@ public record Location(int x, int y) {
 
     public Set<Location> neighbours() {
         return Set.of(up(), down(), left(), right());
+    }
+
+    public Set<Location> neighboursWithinRange(int sizeX, int sizeY) {
+        return Set.of(up(), down(), left(), right()).stream()
+                .filter(n -> n.x() > 0)
+                .filter(n -> n.y() > 0)
+                .filter(neighbour -> neighbour.x() < sizeX)
+                .filter(neighbour -> neighbour.y() < sizeY)
+                .collect(toSet());
     }
 
     public Set<Location> allNeighbours() {

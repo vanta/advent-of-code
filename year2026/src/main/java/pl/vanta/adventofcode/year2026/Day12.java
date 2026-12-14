@@ -1,8 +1,13 @@
 package pl.vanta.adventofcode.year2026;
 
+import pl.vanta.adventofcode.Location;
 import pl.vanta.adventofcode.ParserSolver;
 
+import java.util.Arrays;
+import java.util.LinkedList;
 import java.util.List;
+import java.util.Queue;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Gatherers.windowFixed;
 
@@ -53,7 +58,69 @@ public class Day12 implements ParserSolver<List<Day12.Room>, Long> {
 
     @Override
     public Long solve(List<Day12.Room> input) {
+        var roomMetrics = input.stream()
+                .map(this::map)
+                .collect(Collectors.toMap(
+                        RoomMetrics::name,
+                        rm -> rm
+                ));
+
+
         return 0L;
+    }
+
+    private RoomMetrics map(Room room) {
+        var mid = room.mundane().length / 2;
+
+        var top = new Location(0, mid);
+        var bottom = new Location(room.mundane().length - 1, mid);
+        var left = new Location(mid, 0);
+        var right = new Location(mid, room.mundane().length - 1);
+
+        return new RoomMetrics(room.name(),
+                dist(room.mundane(), top, bottom),
+                dist(room.mundane(), left, right),
+                dist(room.mundane(), top, left),
+                dist(room.mundane(), top, right),
+                dist(room.mundane(), bottom, left),
+                dist(room.mundane(), bottom, right)
+        );
+    }
+
+    private int dist(boolean[][] room, Location from, Location to) {
+        Queue<Location> queue = new LinkedList<>();
+        queue.add(from);
+
+        int[][] dist = emptyDist(room.length, room[0].length);
+        dist[from.x()][from.y()] = 1;
+
+        while (!queue.isEmpty()) {
+            var l = queue.poll();
+
+            if (l.equals(to)) {
+                return dist[l.x()][l.y()];
+            }
+
+            l.neighboursWithinRange(room.length, room[0].length)
+                    .stream()
+                    .filter(n -> room[n.x()][n.y()])
+                    .filter(n -> dist[n.x()][n.y()] == -1)
+                    .forEach(n -> {
+                        dist[n.x()][n.y()] = dist[l.x()][l.y()] + 1;
+                        queue.add(n);
+                    });
+        }
+
+        return -1;
+    }
+
+    private int[][] emptyDist(int x, int y) {
+        int[][] arr = new int[x][y];
+
+        for (int[] r : arr)
+            Arrays.fill(r, -1);
+
+        return arr;
     }
 
     @Override
@@ -64,5 +131,6 @@ public class Day12 implements ParserSolver<List<Day12.Room>, Long> {
     public record Room(char name, char[][] recursive, boolean[][] mundane) {
     }
 
-    public record RoomDistances(char name, int td, int lr, int tl, int tr, int bl, int br) {}
+    private record RoomMetrics(char name, int tb, int lr, int tl, int tr, int bl, int br) {
+    }
 }
