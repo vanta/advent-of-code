@@ -1,17 +1,19 @@
 package pl.vanta.adventofcode.year2024
 
-import pl.vanta.adventofcode.BaseSpec
+import pl.vanta.adventofcode.BaseSpec2024
 import pl.vanta.adventofcode.ParserSolver
 
-class Day5Spec extends BaseSpec {
+class Day5Spec extends BaseSpec2024 {
     @Override
     ParserSolver getParserSolver() {
         new Day5()
     }
 
     @Override
-    Integer getExampleAnswer1() {
-        143
+    List<Map> getTestData1() {
+        [
+                [result: 143]
+        ]
     }
 
     @Override
@@ -20,8 +22,10 @@ class Day5Spec extends BaseSpec {
     }
 
     @Override
-    Integer getExampleAnswer2() {
-        123
+    List<Map> getTestData2() {
+        [
+                [result: 123]
+        ]
     }
 
     @Override
